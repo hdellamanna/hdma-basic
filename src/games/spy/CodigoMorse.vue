@@ -103,8 +103,8 @@ const morse = computed(() => MORSE[current.value] || '?')
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">SCORE <span class="text-amber">{{ score }}</span></span>
-        <span :class="streak >= 5 ? 'amber-phosphor' : 'text-ink-muted'">STREAK <span class="text-amber">{{ streak }}</span>/10</span>
+        <span class="text-cyan">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="text-amber">{{ score }}</span></span>
+        <span :class="streak >= 5 ? 'amber-phosphor' : 'text-ink-muted'">{{ locale.isPt ? 'SEQUÊNCIA' : 'STREAK' }} <span class="text-amber">{{ streak }}</span>/10</span>
       </p>
       <div class="border border-surface-600 bg-surface-800 p-6 text-center amber-phosphor text-shadow-neon font-display text-4xl">
         {{ phase === 'show' ? morse : (phase === 'pick' ? '?' : '') }}
@@ -118,7 +118,7 @@ const morse = computed(() => MORSE[current.value] || '?')
         >{{ l }}</button>
       </div>
       <GameLog :entries="log" :limit="4" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ OPERADOR MORSE ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ OPERADOR MORSE ★' : '★ MORSE OPERATOR ★' }}</p>
     </div>
   </CrtFrame>
 </template>

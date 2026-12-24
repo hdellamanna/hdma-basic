@@ -107,9 +107,8 @@ function onKey(e: KeyboardEvent) {
     if (timer !== null) window.clearTimeout(timer)
     if (phase.value === 'show1') revealMove()
     else phase.value = 'ask'
-  } else if (phase.value === 'ask') {
-    if (e.key === 'Enter') submit()
-    else if (/^[1-9]$/.test(e.key)) input.value = e.key
+  } else if (phase.value === 'ask' && !(e.target instanceof HTMLInputElement) && /^[1-9]$/.test(e.key)) {
+    input.value = e.key
   }
 }
 
@@ -138,8 +137,8 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">SCORE <span class="text-amber">{{ score }}</span></span>
-        <span :class="streak >= 3 ? 'amber-phosphor' : 'text-ink-muted'">STREAK <span class="text-amber">{{ streak }}</span>/5</span>
+        <span class="text-cyan">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="text-amber">{{ score }}</span></span>
+        <span :class="streak >= 3 ? 'amber-phosphor' : 'text-ink-muted'">{{ locale.isPt ? 'SEQUÊNCIA' : 'STREAK' }} <span class="text-amber">{{ streak }}</span>/5</span>
       </p>
       <div class="relative bg-void-deep border border-surface-600 mx-auto" style="aspect-ratio: 1; max-width: 360px;">
         <div
@@ -168,7 +167,7 @@ function onQuit() { router.push('/') }
       <p v-else-if="phase === 'show2'" class="text-amber text-xs text-center animate-pulse">
         {{ locale.current === 'pt-BR' ? '1 mudou!' : '1 moved!' }}
       </p>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ OLHO DE ÁGUIA ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ OLHO DE ÁGUIA ★' : '★ EAGLE EYE ★' }}</p>
     </div>
   </CrtFrame>
 </template>

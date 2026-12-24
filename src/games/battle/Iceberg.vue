@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import GameLog from '../../components/GameLog.vue'
@@ -41,7 +41,7 @@ function submit() {
   const dist = Math.abs(shipX.value - iceX.value)
   log.value.push(`▶ T${turn.value} h=${h} → dist=${dist.toFixed(1)}`)
   if (dist < 10) {
-    log.value.push(locale.current === 'pt-BR' ? '✕ CRASHED NO ICEBERG' : '✕ CRASHED INTO ICEBERG')
+    log.value.push(locale.current === 'pt-BR' ? '✕ COLISÃO COM O ICEBERG' : '✕ CRASHED INTO ICEBERG')
     status.value = 'lost'
     sfx.lose()
   } else if (turn.value >= 10) {
@@ -51,14 +51,6 @@ function submit() {
   }
   heading.value = ''
 }
-
-function onKey(e: KeyboardEvent) {
-  if (status.value !== 'playing') return
-  if (e.key === 'Enter') submit()
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
-onUnmounted(() => window.removeEventListener('keydown', onKey))
 
 function onQuit() { router.push('/') }
 </script>
@@ -77,7 +69,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">TURN <span class="text-amber">{{ turn }}</span>/10</p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'TURNO' : 'TURN' }} <span class="text-amber">{{ turn }}</span>/10</p>
       <div class="relative h-32 bg-gradient-to-b from-blue-900/30 to-blue-950/50 border border-surface-600 overflow-hidden">
         <div class="absolute inset-x-0 bottom-0 h-4 bg-blue-400/20"></div>
         <div
@@ -103,7 +95,7 @@ function onQuit() { router.push('/') }
         />
         <button class="arcade-btn arcade-btn-amber">▶</button>
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ SAFE HARBOR ★</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ PORTO SEGURO ★' : '★ SAFE HARBOR ★' }}</p>
       <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ TITANIC ✕</p>
     </div>
   </CrtFrame>

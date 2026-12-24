@@ -9,6 +9,12 @@ Fliperama de navegador com 58 jogos recriados a partir de oito manuais publicado
 - **Oficina de Logo.** Interpretador de Logo e desenho com a tartaruga em `/play/apple-logo/apple-logo`.
 - **Manuais.** Oito PDFs para consulta em `/downloads`. Cada um dos 58 jogos traz uma miniatura, a premissa histórica e o link para a página específica do PDF. O número indicado é o do visualizador.
 
+## Jogar de novo
+
+A busca aceita nomes em português ou inglês, inclusive os nomes das missões especiais. A estrela guarda jogos favoritos no navegador. O modo foco amplia o espaço de jogo sem interromper a partida. No clássico, o tamanho do texto pode ser ajustado pelo leitor.
+
+Os recordes dos remasters são locais e ficam separados por jogo e missão. Sem acesso ao armazenamento, a pontuação continua funcionando na sessão. As partidas incluem mapas com diferentes orientações, combos de rasantes, finais de tabuleiro e contratos de mineração. No Correio Lunar, as rotas postal e expressa têm placares próprios.
+
 ## Acervo clássico
 
 | Manual | Ano | Jogos |
@@ -29,6 +35,7 @@ Vue 3, TypeScript, Vite, Pinia, Vue Router e Tailwind CSS. Use Node 22.12 ou sup
 ```sh
 npm ci
 npm run dev
+npm test
 npm run build
 npm run preview
 ```
@@ -37,4 +44,4 @@ O build gera `dist/`. O workflow do GitHub publica no projeto Cloudflare Pages `
 
 ## Créditos
 
-Projeto de Henrique Della Manna, com a primeira implementação feita com Mavis (MiniMax Code). Manuais originais da Usborne Publishing e da Editora Lutécia. A ilustração do salão foi gerada para este projeto. As fontes seguem as licenças OFL incluídas em `public/fonts/`.
+Projeto de Henrique Della Manna, com a primeira implementação feita com Mavis (MiniMax Code). Manuais originais da Usborne Publishing e da Editora Lutécia. As novas ilustrações de abertura e dos quatro destaques foram criadas para o projeto e trazem a assinatura HDMA Ltda com o ano de criação. As fontes seguem as licenças OFL incluídas em `public/fonts/`.

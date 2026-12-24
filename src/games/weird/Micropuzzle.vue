@@ -109,7 +109,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else-if="status === 'playing'" class="font-mono space-y-2">
-      <p class="text-xs text-ink-muted">PUZZLE {{ idx + 1 }}/{{ PUZZLES.length }}</p>
+      <p class="text-xs text-ink-muted">{{ locale.isPt ? 'ENIGMA' : 'PUZZLE' }} {{ idx + 1 }}/{{ PUZZLES.length }}</p>
       <div class="border border-surface-600 bg-surface-800 p-3 text-amber text-sm">
         {{ PUZZLES[idx].q[locale.current] }}
       </div>
@@ -127,6 +127,6 @@ function onQuit() { router.push('/') }
         <button type="button" class="arcade-btn-ghost border border-surface-600 px-2 text-[10px]" @click="hint">?</button>
       </form>
     </div>
-    <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-6 text-lg">★ ALL SOLVED ★</p>
+    <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-6 text-lg">{{ locale.isPt ? '★ TUDO RESOLVIDO ★' : '★ ALL SOLVED ★' }}</p>
   </CrtFrame>
 </template>

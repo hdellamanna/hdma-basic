@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useArcadeRecord } from '../composables/useArcadeRecord'
 import { useLocaleStore } from '../stores/locale'
 const props = defineProps<{ id: string }>()
 const locale = useLocaleStore()
@@ -35,6 +36,54 @@ const modes: Record<string, string> = {
   'teste-espioes': 'sort',
 }
 const mode = modes[props.id] ?? 'quiz'
+const panel = ref<HTMLElement>()
+const { best, record } = useArcadeRecord(props.id)
+const points = ref(0),
+  combo = ref(0),
+  wager = ref(false),
+  touched = ref(false),
+  clean = ref(true)
+const variation = ref([0, 0, 0])
+const onHold = ref(false),
+  replayAvailable = ref(true),
+  missed = ref(false)
+const routeSlips = ref<{ from: string; to: string }[]>([])
+const modeLabel = computed(() => {
+  const labels: Record<string, [string, string]> = {
+    landing: ['Altímetro lunar', 'Lunar altimeter'],
+    build: ['Bancada de obra', 'Masonry bench'],
+    sum: ['Balança de precisão', 'Precision balance'],
+    switch: ['Central de relés', 'Relay board'],
+    letter: ['Seletor alfabético', 'Letter dial'],
+    lock: ['Três seletores', 'Three dials'],
+    radar: ['Triangulação', 'Triangulation'],
+    sort: ['Distribuidor de fichas', 'Ticket sorter'],
+    memory: ['Memória de sinais', 'Signal memory'],
+    duel: ['Sinal de prontidão', 'Ready signal'],
+    quiz: ['Mesa de despacho', 'Dispatch desk'],
+  }
+  const label = labels[mode]
+  return tr(label[0], label[1])
+})
+const flashId = computed(() => (lit.value < 0 ? '' : symbols.value[lit.value]))
+const pressKeys = (event: KeyboardEvent) => {
+  if (
+    phase.value !== 'play' ||
+    onHold.value ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.repeat
+  )
+    return
+  if ((mode === 'memory' || mode === 'duel') && /^[1-4]$/.test(event.key)) {
+    const index = Number(event.key) - 1
+    if (index < symbols.value.length) {
+      event.preventDefault()
+      pressSignal(index)
+    }
+  }
+}
 const phase = ref<'ready' | 'play' | 'won' | 'lost'>('ready')
 const stage = ref(1),
   lives = ref(3),
@@ -63,7 +112,12 @@ const symbols = computed(() => {
   if (props.id === 'beat-the-bug-eyes') return ['◉ I', '◉ II', '◉ III', '◉ IV']
   return ['1', '2', '3', '4']
 })
+// Banking progress here keeps the score stable across replay and language changes.
 function nextStage() {
+  combo.value = clean.value ? combo.value + 1 : 1
+  points.value += (wager.value ? 200 : 100) * combo.value
+  wager.value = false
+  clean.value = true
   if (stage.value === 3) {
     phase.value = 'won'
     return
@@ -72,10 +126,22 @@ function nextStage() {
   setup()
 }
 function fail() {
-  if (--lives.value <= 0) phase.value = 'lost'
+  missed.value = true
+  clean.value = false
+  combo.value = 0
+  lives.value = Math.max(0, lives.value - (wager.value ? 2 : 1))
+  wager.value = false
+  if (!lives.value) phase.value = 'lost'
 }
 function start() {
   clearTimeout(timer)
+  points.value = 0
+  combo.value = 0
+  clean.value = true
+  wager.value = false
+  variation.value = Array.from({ length: 3 }, () => rand(0, 2))
+  onHold.value = false
+  panel.value?.focus()
   stage.value = 1
   lives.value = 3
   phase.value = 'play'
@@ -83,6 +149,10 @@ function start() {
 }
 function setup() {
   clues.value = ''
+  touched.value = false
+  replayAvailable.value = true
+  missed.value = false
+  routeSlips.value = []
   dossier.value = []
   progress.value = []
   moves.value = 0
@@ -91,11 +161,11 @@ function setup() {
   watching.value = false
   const n = stage.value
   if (mode === 'landing') {
-    altitude.value = 30 + n * 6
+    altitude.value = 30 + n * 6 + variation.value[n - 1]
     speed.value = 3 + n
     fuel.value = 28 + n * 5
   } else if (mode === 'build') {
-    target.value = 9 + n * 2
+    target.value = 9 + n * 2 + variation.value[n - 1]
     fuel.value = 2
   } else if (mode === 'sum') {
     target.value = rand(6, 15)
@@ -132,6 +202,10 @@ function setup() {
     )
   } else quiz()
 }
+function repeatSignal() {
+  replayAvailable.value = false
+  replay()
+}
 function replay() {
   clearTimeout(timer)
   progress.value = []
@@ -148,7 +222,8 @@ function replay() {
   timer = setTimeout(show, 400)
 }
 function pressSignal(i: number) {
-  if (watching.value) return
+  if (phase.value !== 'play' || onHold.value || watching.value) return
+  touched.value = true
   if (mode === 'duel') {
     clearTimeout(timer)
     if (i === lit.value) nextStage()
@@ -163,6 +238,7 @@ function pressSignal(i: number) {
     if (phase.value === 'play') replay()
     return
   }
+  missed.value = false
   progress.value.push(i)
   if (progress.value.length === sequence.value.length) nextStage()
 }
@@ -170,11 +246,13 @@ function flip(i: number) {
   lamps.value = lamps.value.map((v, j) => (Math.abs(i - j) <= 1 ? !v : v))
 }
 function toggle(i: number) {
+  touched.value = true
   flip(i)
   moves.value++
   if (lamps.value.every(Boolean)) nextStage()
 }
 function burn(power: number) {
+  touched.value = true
   const used = Math.min(power, fuel.value)
   fuel.value -= used
   speed.value = Math.max(
@@ -191,6 +269,7 @@ function burn(power: number) {
   }
 }
 function build(quarry: boolean) {
+  touched.value = true
   moves.value++
   if (quarry) fuel.value += 4
   else {
@@ -205,11 +284,13 @@ function build(quarry: boolean) {
   }
 }
 function dial(index: number, delta: number) {
+  touched.value = true
   const limit = mode === 'letter' ? 26 : 4
   digits.value[index] = (digits.value[index] + delta + limit) % limit
 }
 const letter = (i: number) => String.fromCharCode(65 + i)
 function transmit() {
+  touched.value = true
   moves.value++
   const values = digits.value
   let ok = false
@@ -276,16 +357,6 @@ function quiz() {
         ' m/s²'
       value = a * b
       break
-    case 'intergalactic-games':
-      prompt.value =
-        tr('Subir de', 'Raise from') +
-        ' ' +
-        a * b +
-        ' km → ' +
-        (a * b + c * b) +
-        ' km · Δ?'
-      value = c * b
-      break
     case 'desert-tank-battle':
       prompt.value =
         tr('Mira + deriva', 'Sight + drift') + ' · ' + a * b + '° + ' + c + '°'
@@ -338,14 +409,24 @@ function quiz() {
       answer.value = who.name
       return
     }
-    case 'codigo-morse':
     case 'gerador-mensagens': {
+      const stops = shuffled(['Paris', 'Oslo', 'Lima', 'Dakar', 'Roma'])
+      routeSlips.value = shuffled(
+        stops.map((name, i) => ({
+          from: name,
+          to: stops[(i + 1) % stops.length],
+        })),
+      )
+      const legs = stage.value + 1
+      prompt.value = stops[0] + ' · ' + legs
+      answer.value = stops[legs]
+      choices.value = shuffled(stops.filter((_, i) => i !== 0))
+      return
+    }
+    case 'codigo-morse': {
       const i = rand(0, 25)
       answer.value = letter(i)
-      prompt.value =
-        props.id === 'codigo-morse'
-          ? morse[i]
-          : letter((i + b) % 26) + '   −' + b
+      prompt.value = morse[i]
       choices.value = shuffled(
         [i, (i + 3) % 26, (i + 8) % 26, (i + 11) % 26].map(letter),
       )
@@ -363,6 +444,7 @@ function quiz() {
   choices.value = shuffled([value, value + 2, value - 1, value + 3].map(String))
 }
 function choose(v: string) {
+  touched.value = true
   if (mode === 'sum') {
     total.value += Number(v)
     moves.value++
@@ -389,15 +471,103 @@ function choose(v: string) {
     choices.value = choices.value.filter((item) => item !== v)
   }
 }
-onUnmounted(() => clearTimeout(timer))
+watch(phase, (state) => {
+  if (state === 'won' || state === 'lost') record(points.value)
+})
+const translatedFragments = [
+  ['Massa × gravidade', 'Mass × gravity'],
+  ['Mira + deriva', 'Sight + drift'],
+  ['Peso × alavanca', 'Weight × leverage'],
+  ['Mesma família', 'Same family'],
+  ['Pistas', 'Clues'],
+  ['Estação', 'Station'],
+  ['Jardim', 'Garden'],
+  ['Luvas', 'Gloves'],
+  ['Anel', 'Ring'],
+  ['Lua', 'Moon'],
+  ['Sol', 'Sun'],
+  ['Chama', 'Flame'],
+  ['Névoa', 'Mist'],
+] as const
+watch(
+  () => locale.current,
+  () => {
+    const translate = (text: string) =>
+      translatedFragments.reduce(
+        (current, [pt, en]) =>
+          current.replaceAll(locale.isPt ? en : pt, locale.isPt ? pt : en),
+        text,
+      )
+    prompt.value = translate(prompt.value)
+    dossier.value = dossier.value.map((card) => ({
+      ...card,
+      place: translate(card.place),
+      mark: translate(card.mark),
+    }))
+  },
+)
+function onVisibility() {
+  if (
+    document.hidden &&
+    phase.value === 'play' &&
+    (mode === 'memory' || mode === 'duel')
+  ) {
+    clearTimeout(timer)
+    onHold.value = true
+    lit.value = -1
+  }
+}
+function resume() {
+  onHold.value = false
+  if (mode === 'memory') replay()
+  else setup()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisibility))
+onUnmounted(() => {
+  clearTimeout(timer)
+  document.removeEventListener('visibilitychange', onVisibility)
+})
 </script>
 <template>
-  <div class="instrument">
-    <div v-if="phase === 'play'" class="meter">
+  <div
+    ref="panel"
+    class="instrument signal-console"
+    tabindex="-1"
+    @keydown="pressKeys"
+  >
+    <div class="meter">
+      <span class="machine-score"
+        >{{ tr('Pontos', 'Score') }}
+        <strong :key="points">{{ points }}</strong><b v-if="combo > 1">
+          ×{{ combo }}</b
+        ></span
+      >
+      <span v-if="best">{{ tr('Recorde', 'Best') }} {{ best }}</span>
       <span>{{ tr('Etapa', 'Stage') }} {{ stage }} / 3</span>
       <span>{{ tr('Vidas', 'Lives') }} · {{ lives }}</span>
     </div>
     <div v-if="phase !== 'play'" class="instrument-face">
+      <div class="machine-attract">
+        <svg viewBox="0 0 260 100" aria-hidden="true" v-once>
+          <path
+            d="M12 82h236 M38 82A96 96 0 0 1 222 82"
+            fill="none"
+            stroke="#ab865b"
+            stroke-width="2"
+          />
+          <path
+            v-for="i in 17"
+            :key="i"
+            d="M130 13v7"
+            :transform="'rotate(' + (i - 9) * 6.4 + ' 130 109)'"
+            stroke="#d2c19a"
+          />
+          <path d="M130 84 156 25 135 85Z" fill="#edac7d" />
+          <circle cx="131" cy="84" r="7" fill="#e4c78c" />
+          <path d="M20 87h220m-212 4h204" stroke="#577664" />
+        </svg>
+        <strong>{{ modeLabel }}</strong>
+      </div>
       <p v-if="phase !== 'ready'" role="status">
         {{
           phase === 'won'
@@ -405,7 +575,7 @@ onUnmounted(() => clearTimeout(timer))
             : tr('Fim da partida', 'Game over')
         }}
       </p>
-      <button @click="start">
+      <button class="start-machine" @click="start">
         {{
           phase === 'ready'
             ? tr('Iniciar missão', 'Start mission')
@@ -413,9 +583,20 @@ onUnmounted(() => clearTimeout(timer))
         }}
       </button>
     </div>
+    <div v-else-if="onHold" class="instrument-face">
+      <p>{{ tr('Partida pausada', 'Game paused') }}</p>
+      <button @click="resume">{{ tr('Retomar', 'Resume') }}</button>
+    </div>
     <div v-else class="instrument-face">
       <template v-if="mode === 'landing'">
         <svg class="altimeter" viewBox="0 0 240 100" aria-hidden="true">
+          <path
+            d="M0 66Q45 42 83 55T174 47L210 40 240 47"
+            stroke="#4b7565"
+            fill="none"
+          />
+          <circle cx="177" cy="21" r="10" fill="#c4a678" />
+          <path d="M163 23q13 4 31-5" stroke="#e0c89d" fill="none" />
           <path
             d="M1 92 25 84 43 88 70 77 92 88H151L176 76 199 83 220 72 239 79V100H1Z"
             fill="#60786a"
@@ -435,8 +616,18 @@ onUnmounted(() => clearTimeout(timer))
           </g>
         </svg>
         <p>{{ altitude }} m · {{ speed }} m/s</p>
-        <meter :value="altitude" min="0" max="48"></meter>
-        <small>{{ tr('Combustível', 'Fuel') }} · {{ fuel }}</small>
+        <meter
+          :aria-label="tr('Altitude', 'Altitude')"
+          :value="altitude"
+          min="0"
+          max="50"
+        ></meter>
+        <small
+          >{{ tr('Combustível', 'Fuel') }} · {{ fuel }} ·
+          {{
+            tr('Toque seguro até 3 m/s', 'Safe touchdown at 3 m/s or less')
+          }}</small
+        >
         <div class="keys">
           <button v-for="v in [0, 1, 2, 4, 6]" :key="v" @click="burn(v)">
             Δ {{ v }}
@@ -444,6 +635,9 @@ onUnmounted(() => clearTimeout(timer))
         </div>
       </template>
       <template v-else-if="mode === 'build'">
+        <div class="masonry" aria-hidden="true">
+          <i v-for="i in target" :key="i" :class="{ set: i <= total }" />
+        </div>
         <p>{{ total }} / {{ target }}</p>
         <small>
           {{ tr('Pedras', 'Stone') }} · {{ fuel }} |
@@ -520,9 +714,20 @@ onUnmounted(() => clearTimeout(timer))
             {{ s }}
           </button>
         </div>
-        <small v-if="mode === 'memory'">
-          {{ progress.length }} / {{ sequence.length }}
-        </small>
+        <small
+          >{{
+            watching || mode === 'duel'
+              ? flashId || '—'
+              : progress.length + ' / ' + sequence.length
+          }}
+          · {{ tr('Teclas', 'Keys') }} 1–{{ symbols.length }}</small
+        >
+        <button
+          v-if="mode === 'memory' && !watching && replayAvailable"
+          @click="repeatSignal"
+        >
+          {{ tr('Rever uma vez', 'Replay once') }}
+        </button>
       </template>
       <template v-else>
         <p>
@@ -537,6 +742,22 @@ onUnmounted(() => clearTimeout(timer))
         <small v-if="mode === 'sum'">
           {{ 3 - moves }} {{ tr('escolhas restantes', 'choices left') }}
         </small>
+        <template v-if="routeSlips.length">
+          <small>{{
+            tr(
+              'Cidade de partida · número de trechos. Qual o destino final?',
+              'Starting city · number of legs. Where does the telegram arrive?',
+            )
+          }}</small>
+          <ul
+            class="post-slips"
+            :aria-label="tr('Bilhetes de rota', 'Route tickets')"
+          >
+            <li v-for="slip in routeSlips" :key="slip.from">
+              {{ slip.from }} → {{ slip.to }}
+            </li>
+          </ul>
+        </template>
         <dl v-if="dossier.length" class="dossier">
           <div v-for="card in dossier" :key="card.name">
             <dt>{{ card.name }}</dt>
@@ -549,6 +770,57 @@ onUnmounted(() => clearTimeout(timer))
           </button>
         </div>
       </template>
+      <button
+        v-if="!touched && !wager && lives > 1"
+        class="wager-control"
+        @click="wager = true"
+      >
+        {{ tr('Dobrar a aposta', 'Double the stakes') }}
+      </button>
+      <small v-if="!touched && !wager && lives > 1">{{
+        tr(
+          'Aposta opcional: dobro de pontos ou perda de duas vidas.',
+          'Optional wager: double the points or lose two lives.',
+        )
+      }}</small>
+      <small v-if="wager">{{
+        tr(
+          'Aposta dupla: acerto vale o dobro, erro custa duas vidas.',
+          'Double stakes: double the points, two lives on a miss.',
+        )
+      }}</small>
+      <small v-if="missed && phase === 'play'" role="status">{{
+        tr('Uma tentativa usada.', 'One attempt used.')
+      }}</small>
     </div>
   </div>
 </template>
+<style scoped>
+.masonry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(80%, 18rem);
+  gap: 3px;
+  transform: skewX(-5deg);
+}
+.masonry i {
+  aspect-ratio: 1.85;
+  border: 1px solid #767961;
+}
+.masonry .set {
+  background: #be9365;
+  border-color: #e4bc93;
+}
+.post-slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+.post-slips li {
+  color: #25382f;
+  background: #ecdabc;
+  padding: 0.3rem 0.7rem;
+  border-block: 1px dashed #72644d;
+}
+</style>

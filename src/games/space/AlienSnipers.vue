@@ -101,7 +101,7 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-amber">HITS <span class="font-bold">{{ hits }}</span>/15</span>
+        <span class="text-amber">{{ locale.isPt ? 'ACERTOS' : 'HITS' }} <span class="font-bold">{{ hits }}</span>/15</span>
         <span :class="timeLeft < 10 ? 'danger-phosphor' : 'text-cyan'">⏱ {{ timeLeft }}s</span>
       </div>
       <div
@@ -122,8 +122,8 @@ function onQuit() { router.push('/') }
           {{ locale.current === 'pt-BR' ? 'Aguardando alvos...' : 'Waiting for targets...' }}
         </p>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ SHARP SHOOTER ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ TIME OUT ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ TIRO CERTEIRO ★' : '★ SHARP SHOOTER ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ TEMPO ESGOTADO ✕' : '✕ TIME OUT ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

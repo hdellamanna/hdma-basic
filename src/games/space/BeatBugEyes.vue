@@ -108,7 +108,7 @@ function onQuit() { router.push('/') }
       </transition>
       <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-display tracking-widest text-ink-muted">
         <span class="text-amber">{{ score }}</span>
-        <span>Round {{ round }}/10</span>
+        <span>{{ locale.isPt ? 'Rodada' : 'Round' }} {{ round }}/10</span>
       </div>
     </div>
     <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-6 text-lg">★ {{ score }} ★</p>

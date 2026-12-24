@@ -131,7 +131,7 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="cyan-phosphor">NÍVEL: <span class="text-amber">{{ RANK[level] }}</span></span>
+        <span class="cyan-phosphor">{{ locale.isPt ? 'NÍVEL:' : 'LEVEL:' }} <span class="text-amber">{{ RANK[level] }}</span></span>
         <span class="text-ink-muted">D: <span class="text-amber">{{ discardsLeft }}</span></span>
       </p>
       <div class="grid grid-cols-10 gap-1">
@@ -156,8 +156,8 @@ function onQuit() { router.push('/') }
           autofocus
         />
       </form>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ SUPERESPIÃO ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ REPROVADO ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ SUPERESPIÃO ★' : '★ SUPER SPY ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ REPROVADO ✕' : '✕ TEST FAILED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

@@ -1,0 +1,716 @@
+.arcade-app:has(.in-focus) > :is(header, footer) {
+  display: none;
+}
+.arcade-app {
+  --gutter: clamp(1rem, 5.4vw, 5rem);
+  --edge: #33504a;
+  --mint: #a0e8b7;
+  --coral: #ff8560;
+}
+.arcade-app > header {
+  background: #071c1e;
+}
+.arcade-navigation,
+.arcade-footer > div,
+.reading-room {
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  font: 500 1rem/1.5 var(--arcade-text);
+}
+.arcade-navigation,
+.arcade-wordmark,
+.arcade-nav-links,
+.arcade-settings,
+.arcade-languages,
+.arcade-footer > div,
+.arcade-footer a,
+.room-heading,
+.room-heading a,
+.book-label,
+.library-back,
+.library-bottom,
+.library-bottom a,
+.result-status,
+.play-links,
+.play-links a,
+.fav-filter,
+.search-box,
+.best-score,
+.book-shelf article > div,
+.book-shelf article > div a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.arcade-navigation,
+.arcade-footer > div,
+.room-heading,
+.result-status,
+.book-shelf article > div,
+.library-bottom {
+  justify-content: space-between;
+}
+.arcade-navigation {
+  min-height: 4.8rem;
+  gap: 1.2rem;
+}
+.arcade-wordmark {
+  letter-spacing: 0.04em;
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.1;
+  gap: 0.32em;
+  white-space: nowrap;
+}
+.arcade-wordmark svg {
+  margin-right: 0.2em;
+}
+.arcade-wordmark span,
+.arcade-wordmark svg,
+.arcade-languages button[aria-pressed='true'],
+.arcade-nav-links a.active,
+.arcade-navigation :is(a, button):hover,
+.arcade-footer a:hover {
+  color: var(--brass);
+}
+.arcade-nav-links {
+  gap: clamp(1rem, 3vw, 3.25rem);
+}
+.arcade-nav-links a,
+.arcade-settings button,
+.arcade-footer a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.arcade-settings button {
+  width: 2.6rem;
+}
+.arcade-languages {
+  border-left: 1px solid #746247;
+  gap: 0;
+  color: var(--parchment-muted);
+  font-size: 0.89rem;
+  line-height: 1;
+  font-weight: 650;
+  padding-left: 0.4rem;
+}
+.arcade-languages button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 0.38rem;
+  text-decoration-thickness: 1.5px;
+}
+.arcade-footer {
+  border-top: 1px solid var(--edge);
+  background: #071c1e;
+}
+.arcade-footer > div {
+  gap: 1.7rem;
+  padding-block: 1.65rem;
+  font-size: 0.94rem;
+}
+.arcade-footer p {
+  color: var(--parchment-muted);
+  font-size: 0.85rem;
+}
+.arcade-footer a {
+  flex: none;
+}
+.arcade-footer a svg {
+  transform: rotate(-40deg);
+  width: 1rem;
+}
+.reading-room {
+  padding-block: clamp(2rem, 4vw, 3.5rem) 4rem;
+}
+.reading-room :is(h1, h2),
+.poster-row strong {
+  font: 600 clamp(2.25rem, 3.5vw, 3.4rem)/1.06 var(--arcade-display);
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+.reading-room h1 {
+  font-size: clamp(3rem, 6.2vw, 6rem);
+  margin-bottom: 1.7rem;
+}
+.reading-room :is(a, button):hover {
+  color: var(--brass);
+}
+.reading-room a svg,
+.reading-room button svg {
+  flex: none;
+}
+.room-heading {
+  margin-bottom: 1.5rem;
+  gap: 1.3rem;
+}
+.room-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--filigree), #655736 80%, transparent);
+}
+.room-heading a {
+  order: 1;
+  color: var(--brass);
+  min-height: 44px;
+}
+.room-heading a:hover,
+.library-bottom a:hover,
+.book-shelf article > div a:hover,
+.library-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+.start-key,
+.more-games {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.45rem;
+  padding: 0.8rem 1.6rem;
+  color: #251910;
+  background: #ff865c;
+  box-shadow:
+    inset 0 1px 0 #ffc398,
+    0 3px 0 #a84731;
+  border-radius: 0.42rem;
+  font-weight: 700;
+  transition:
+    background 0.18s,
+    transform 0.16s;
+}
+.start-key:hover {
+  background: #ff9c72;
+}
+.start-key:active,
+.more-games:active {
+  transform: translateY(2px);
+}
+.poster-row,
+.book-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(1rem, 1.75vw, 1.8rem);
+}
+.poster-row a {
+  display: block;
+}
+.poster-row a:focus-visible {
+  border-radius: 0.45rem;
+}
+.poster-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.55rem;
+  border: 1px solid #b79057;
+  background: #1e342e;
+}
+.poster-art img {
+  width: 100%;
+  aspect-ratio: 576/382;
+  transition: transform 0.35s cubic-bezier(0.2, 0.65, 0.3, 1);
+}
+.poster-play {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.8rem;
+  color: #ffe3a7;
+  background: #071e1df2;
+  border: 1px solid #fee1a9;
+  border-radius: 50%;
+  width: 2.65rem;
+  height: 2.65rem;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.poster-play svg {
+  width: 1.05rem;
+}
+.poster-row strong {
+  display: block;
+  margin-top: 0.85rem;
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  line-height: 1.1;
+}
+.poster-row span,
+.press-date {
+  display: block;
+  margin-top: 0.32rem;
+  color: var(--parchment-muted);
+  font-size: 0.93rem;
+}
+@media (hover: hover) {
+  .poster-row a:hover img {
+    transform: scale(1.032);
+  }
+  .poster-row a:hover .poster-play {
+    background: var(--paper);
+    color: var(--petrol);
+  }
+}
+.library {
+  margin-top: clamp(2.4rem, 5vw, 5rem);
+  scroll-margin-top: 1.75rem;
+}
+.arcade-app .library:focus,
+.arcade-app main:focus {
+  outline: none;
+}
+.shelf-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 29%) auto;
+  gap: 1rem;
+  margin-bottom: 1.3rem;
+}
+.search-box,
+.shelf-tools select,
+.fav-filter {
+  height: 3.15rem;
+  min-width: 0;
+  background: #061a1a;
+  border-radius: 0.3rem;
+  border: 1px solid #617565;
+  color: var(--paper);
+  padding-inline: 1rem;
+}
+.fav-filter {
+  justify-content: center;
+}
+.search-box:focus-within {
+  outline: 2px solid var(--brass);
+  outline-offset: 2px;
+}
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+}
+.arcade-app .search-box input:focus-visible {
+  outline: none;
+}
+.search-box input::placeholder,
+.search-box svg {
+  color: var(--parchment-muted);
+}
+.save-game[aria-pressed='true'] svg,
+.fav-filter[aria-pressed='true'] svg {
+  color: var(--brass);
+  fill: currentColor;
+}
+.fav-filter[aria-pressed='true'] {
+  border-color: var(--brass);
+}
+.result-status,
+.shelf-empty {
+  padding-block: 0.6rem 1.15rem;
+  color: var(--parchment-muted);
+}
+.result-status button,
+.more-games {
+  min-height: 44px;
+}
+.result-status button {
+  color: var(--brass);
+  text-decoration: underline;
+}
+.game-group {
+  margin-top: 1.6rem;
+}
+.book-label {
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.95rem;
+  margin-bottom: 0.85rem;
+  color: var(--brass);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  font-weight: 650;
+}
+.book-label img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.25rem;
+}
+.book-label small {
+  color: var(--parchment-muted);
+  margin-left: 0.5rem;
+  font: 500 0.94rem var(--arcade-text);
+}
+.game-group li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 1rem;
+  padding: 0.68rem 0;
+  border-top: 1px solid var(--edge);
+}
+.save-game {
+  width: 44px;
+  height: 44px;
+  color: #a5b9ac;
+  display: grid;
+  place-items: center;
+}
+.game-info strong {
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+.game-info p {
+  margin: 0.3rem 0;
+  max-width: 60ch;
+  color: #e1e5d5;
+}
+.game-info small {
+  font-size: 0.91rem;
+  color: var(--parchment-muted);
+}
+.game-info .best-score {
+  color: var(--mint);
+  gap: 0.3rem;
+}
+.best-score svg {
+  width: 1rem;
+}
+.play-links {
+  gap: 1.2rem;
+}
+.play-links a {
+  min-height: 44px;
+  justify-content: center;
+}
+.play-links a:last-child {
+  background: #143831;
+  color: #ffdc9c;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.35rem;
+}
+.play-links a:last-child:hover {
+  background: #295044;
+}
+.play-links a svg {
+  width: 0.9rem;
+}
+.more-games {
+  display: flex;
+  margin: 1.4rem auto;
+  background: var(--brass);
+  box-shadow: 0 2px 0 #775433;
+}
+.reading-room .more-games:hover {
+  background: var(--paper);
+  color: var(--petrol);
+}
+.library-bottom {
+  margin-top: 2.2rem;
+  flex-wrap: wrap;
+  padding-block: 1.25rem;
+  border-block: 3px double var(--filigree);
+  color: var(--brass);
+}
+.library-bottom a,
+.library-back,
+.book-shelf article > div a {
+  min-height: 44px;
+}
+.library-back {
+  width: fit-content;
+  color: var(--brass);
+}
+.manual-intro,
+.history-spread {
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  align-items: start;
+  gap: clamp(1.8rem, 4.5vw, 4.6rem);
+  margin-top: 1.75rem;
+}
+.manual-intro img,
+.book-shelf img,
+.history-spread img {
+  border-radius: 49% 49% 0.4rem 0.4rem;
+  border: 1px solid var(--brass);
+  width: 100%;
+}
+.manual-intro h1,
+.book-shelf h2 {
+  text-transform: capitalize;
+}
+.manual-intro h1 {
+  font-size: clamp(2.15rem, 4.4vw, 4.4rem);
+  margin: 0.6rem 0 1rem;
+}
+.manual-intro p,
+.lead,
+.history-spread p {
+  max-width: 60ch;
+  font-size: 1.12rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.manual-intro .book-author {
+  font-size: 1rem;
+  color: var(--parchment-muted);
+  margin: 1rem 0 0.5rem;
+}
+.book-shelf {
+  row-gap: 2.6rem;
+  margin-top: 2.5rem;
+}
+.book-shelf article {
+  display: flex;
+  flex-direction: column;
+}
+.book-shelf h2 {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  margin: 0.3rem 0 0.65rem;
+}
+.book-shelf article > div {
+  margin-top: auto;
+  border-top: 1px solid var(--filigree);
+  color: var(--brass);
+}
+.book-shelf .press-date {
+  margin-top: 1rem;
+}
+.history-spread {
+  grid-template-columns: 1.2fr 1fr;
+  align-items: start;
+}
+.history-spread h2 {
+  font-size: 2.1rem;
+  margin-top: 1.6rem;
+}
+.history-spread p {
+  margin: 0.8rem 0;
+}
+.history-spread img {
+  border-radius: 0.75rem;
+}
+@media (max-width: 60rem) {
+  .arcade-navigation {
+    gap: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .arcade-settings {
+    gap: 0.12rem;
+  }
+  .arcade-languages {
+    padding-left: 0.12rem;
+  }
+  .arcade-navigation,
+  .reading-room,
+  .arcade-footer > div {
+    padding-inline: 3vw;
+  }
+  .poster-row,
+  .book-shelf {
+    gap: 1rem;
+  }
+  .play-links {
+    gap: 0.8rem;
+  }
+  .book-shelf article > div {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 47.99rem) {
+  .arcade-navigation,
+  .reading-room,
+  .arcade-footer > div {
+    padding-inline: 1rem;
+  }
+  .arcade-navigation {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 0.4rem;
+  }
+  .arcade-wordmark {
+    font-size: 1rem;
+  }
+  .arcade-wordmark svg {
+    width: 2.2rem;
+  }
+  .arcade-settings button {
+    width: 2.4rem;
+  }
+  .arcade-nav-links {
+    order: 3;
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.5rem;
+    font-size: clamp(0.82rem, 3.65vw, 1rem);
+  }
+  .arcade-footer > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.7rem;
+  }
+  .arcade-footer p {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .arcade-footer a {
+    justify-content: start;
+  }
+  .reading-room {
+    padding-block: 1.4rem 2.2rem;
+  }
+  .room-heading {
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+  .room-heading h2 {
+    font-size: clamp(1.85rem, 7.5vw, 2.3rem);
+  }
+  .room-heading a {
+    font-size: 0.91rem;
+    gap: 0.25rem;
+  }
+  .room-heading::after {
+    display: none;
+  }
+  .poster-row,
+  .book-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.3rem 0.9rem;
+  }
+  .poster-play {
+    width: 2rem;
+    height: 2rem;
+    bottom: 0.4rem;
+    left: 0.4rem;
+  }
+  .poster-play svg {
+    width: 0.86rem;
+  }
+  .poster-row strong {
+    font-size: 1.4rem;
+    margin-top: 0.55rem;
+  }
+  .poster-row span {
+    font-size: 0.875rem;
+    margin-top: 0.2rem;
+  }
+  .shelf-tools {
+    grid-template-columns: 1fr auto;
+    gap: 0.7rem;
+  }
+  .search-box {
+    grid-column: 1/-1;
+  }
+  .game-group li {
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 0.5rem;
+    align-items: start;
+  }
+  .game-info {
+    align-self: center;
+  }
+  .game-info strong {
+    font-size: 1.1rem;
+  }
+  .play-links {
+    grid-column: 2;
+    flex-wrap: wrap;
+    font-size: 0.97rem;
+    gap: 0.1rem 1.1rem;
+  }
+  .game-group .play-links a:last-child {
+    padding-inline: 0.65rem;
+    gap: 0.35rem;
+  }
+  .book-shelf article > div {
+    flex-wrap: wrap;
+    gap: 0 0.2rem;
+    font-size: 0.875rem;
+  }
+  .book-shelf article > div a {
+    gap: 0.2rem;
+  }
+  .book-shelf h2 {
+    font-size: 1.3rem;
+  }
+  .manual-intro,
+  .history-spread {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+  .manual-intro img {
+    width: 10rem;
+  }
+  .history-spread img {
+    grid-row: 1;
+  }
+  .press-date {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 22rem) {
+  .arcade-wordmark {
+    font-size: 0.88rem;
+  }
+  .arcade-wordmark svg {
+    width: 1.8rem;
+  }
+  .arcade-settings button {
+    width: 2.2rem;
+  }
+  .play-links {
+    gap: 0.2rem 0.65rem;
+    font-size: 0.9rem;
+  }
+  .room-heading a {
+    font-size: 0.84rem;
+  }
+  .room-heading h2 {
+    font-size: 1.69rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade-app *,
+  .arcade-app *::before,
+  .arcade-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .save-game[aria-pressed='true'] svg {
+    animation: star-in 0.28s cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  .room-heading svg,
+  .library-bottom svg,
+  .book-label svg,
+  .library-back svg {
+    transition: transform 0.16s ease-out;
+  }
+  .room-heading a:hover svg,
+  .library-bottom a:hover svg,
+  .book-label:hover svg {
+    transform: translateX(3px);
+  }
+  .book-shelf img {
+    transition: transform 0.2s ease-out;
+  }
+  .book-shelf a:hover img {
+    transform: translateY(-0.35rem);
+  }
+  @keyframes star-in {
+    from {
+      transform: scale(0.7) rotate(-18deg);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}

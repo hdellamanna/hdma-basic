@@ -117,7 +117,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">MOVES <span class="text-amber">{{ moves }}</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'JOGADAS' : 'MOVES' }} <span class="text-amber">{{ moves }}</span></p>
       <div class="bg-void-deep border border-surface-600 p-3 text-center phosphor font-mono whitespace-pre text-3xl space-y-1">
         <p>██ {{ view[0].cells[1] }} ██</p>
         <p>██ {{ view[1].cells.join('') }} ██</p>
@@ -128,8 +128,8 @@ function onQuit() { router.push('/') }
         <button class="arcade-btn arcade-btn-amber" @click="forward">▶</button>
         <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="turnRight">M →</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ENCONTROU A CRUZ ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ FANTASMA TE PEGOU ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ ENCONTROU A CRUZ ★' : '★ YOU FOUND THE CROSS ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FANTASMA TE PEGOU ✕' : '✕ CAUGHT BY THE GHOST ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

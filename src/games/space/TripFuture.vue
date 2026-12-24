@@ -100,8 +100,8 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else-if="status === 'playing'" class="font-mono space-y-2">
-      <p class="text-cyan text-lg">YEAR <span class="font-bold amber-phosphor">{{ year }}</span></p>
-      <p class="text-xs text-ink-muted">Puzzle {{ idx + 1 }}/{{ PUZZLES.length }}</p>
+      <p class="text-cyan text-lg">{{ locale.isPt ? 'ANO' : 'YEAR' }} <span class="font-bold amber-phosphor">{{ year }}</span></p>
+      <p class="text-xs text-ink-muted">{{ locale.isPt ? 'Enigma' : 'Puzzle' }} {{ idx + 1 }}/{{ PUZZLES.length }}</p>
       <div class="border border-surface-600 bg-surface-800 p-3 text-amber text-sm">
         {{ PUZZLES[idx].q[locale.current] }}
       </div>
@@ -120,6 +120,6 @@ function onQuit() { router.push('/') }
         <button type="button" class="arcade-btn-ghost border border-surface-600 px-2 text-[10px]" @click="hint">?</button>
       </form>
     </div>
-    <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-6 text-lg">★ YEAR 3000! ★</p>
+    <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-6 text-lg">{{ locale.isPt ? '★ ANO 3000! ★' : '★ YEAR 3000! ★' }}</p>
   </CrtFrame>
 </template>

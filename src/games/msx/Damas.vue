@@ -6,11 +6,15 @@ import { useLocaleStore } from '../../stores/locale'
 import { useAudio } from '../../composables/useAudio'
 import { useRoundTimer } from '../../composables/useRoundTimer'
 import { useBoardFocus } from './useBoardFocus'
+import { useTableChallenge } from './useTableChallenge'
 import CrtFrame from '../../components/CrtFrame.vue'
 
 const router = useRouter()
 const locale = useLocaleStore()
 const { sfx } = useAudio()
+const challengeNames = [['Salto em cadeia', 'Chain jump'], ['Corrida à coroa', 'Crown race'], ['Duelo de damas', 'King duel']]
+const challenge = useTableChallenge('damas', challengeNames.length)
+const { index: challengeIndex, moves: challengeMoves, best, result: challengeResult } = challenge
 
 type Piece = { color: 'r' | 'b' | 'R' | 'B' | null } // r/b normal, R/B king
 const board = ref<Piece[][]>([])
@@ -25,10 +29,12 @@ const { schedule, cancel } = useRoundTimer()
 function initBoard() {
   board.value = Array(8).fill(null).map(() => Array(8).fill(null))
   if (edition.remastered) {
-    board.value[5][0] = { color: 'R' }
-    board.value[6][3] = { color: 'r' }
-    board.value[4][1] = { color: 'b' }
-    board.value[2][5] = { color: 'B' }
+    const setups: [number, number, 'r' | 'b' | 'R' | 'B'][][] = [
+      [[5, 0, 'R'], [6, 3, 'r'], [4, 1, 'b'], [2, 3, 'b']],
+      [[2, 1, 'r'], [5, 4, 'r'], [6, 7, 'b'], [3, 6, 'b']],
+      [[6, 1, 'R'], [5, 6, 'r'], [1, 2, 'B'], [2, 5, 'b']],
+    ]
+    for (const [row, col, color] of setups[challengeIndex.value]) board.value[row][col] = { color }
     return
   }
   for (let r = 0; r < 3; r++) {
@@ -57,11 +63,16 @@ function squareLabel(r: number, c: number, piece: Piece | null) {
 }
 
 function start() {
+  if (edition.remastered) challenge.begin()
   focusIndex.value = 40
   cancel()
   initBoard()
   continuingJump.value = false
   turn.value = 'r'
+  if (edition.remastered) {
+    const { from } = availableMoves()[0]
+    focusIndex.value = from.r * 8 + from.c
+  }
   selected.value = null
   validMoves.value = []
   log.value = [locale.current === 'pt-BR' ? 'Vermelho começa.' : 'Red starts.']
@@ -111,6 +122,7 @@ function select(r: number, c: number) {
 
 function move(mv: { r: number; c: number; jump?: { r: number; c: number } }) {
   if (!selected.value) return
+  if (edition.remastered && turn.value === 'r') challengeMoves.value++
   const { r, c } = selected.value
   const piece = board.value[r][c]!
   board.value[r][c] = null
@@ -136,18 +148,23 @@ function move(mv: { r: number; c: number; jump?: { r: number; c: number } }) {
   // Check win
   const redCount = board.value.flat().filter((p) => p && p.color.toLowerCase() === 'r').length
   const blackCount = board.value.flat().filter((p) => p && p.color.toLowerCase() === 'b').length
-  if (redCount === 0) { status.value = 'lost'; sfx.lose(); return }
-  if (blackCount === 0) { status.value = 'won'; sfx.win(); return }
+  if (redCount === 0) { endGame(false); return }
+  if (blackCount === 0) { endGame(true); return }
   // AI: simple move for black
   turn.value = turn.value === 'r' ? 'b' : 'r'
   const nextMoves = availableMoves()
   if (nextMoves.length === 0) {
-    status.value = turn.value === 'r' ? 'lost' : 'won'
-    if (status.value === 'won') sfx.win()
-    else sfx.lose()
+    endGame(turn.value === 'b')
   } else if (turn.value === 'b') {
     schedule(() => aiMove(nextMoves), 500)
   }
+}
+
+function endGame(won: boolean) {
+  status.value = won ? 'won' : 'lost'
+  if (edition.remastered) challenge.finish(won ? Math.max(50, 300 - challengeMoves.value * 5) : 0)
+  if (won) sfx.win()
+  else sfx.lose()
 }
 
 function availableMoves() {
@@ -198,8 +215,12 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
-      <p class="text-xs text-amber">TURN: <span :class="turn === 'r' ? 'text-danger' : 'text-ink'">{{ turn === 'r' ? (locale.current === 'pt-BR' ? 'VERMELHO' : 'RED') : (locale.current === 'pt-BR' ? 'PRETO' : 'BLACK') }}</span></p>
-      <div class="grid grid-cols-8 gap-0 bg-void-deep border border-surface-600 mx-auto" style="width: 100%; max-width: 30rem;" @keydown="navigate" role="group" :aria-label="locale.isPt ? 'Tabuleiro, use as setas para navegar' : 'Board, use arrow keys to navigate'">
+      <div v-if="edition.remastered" class="rounded-lg border border-cyan/40 bg-surface-800 p-3">
+        <strong class="text-cyan">{{ challengeNames[challengeIndex][locale.isPt ? 0 : 1] }}</strong>
+        <p class="text-xs text-ink-muted">{{ locale.isPt ? 'Jogadas' : 'Moves' }} {{ challengeMoves }} · {{ locale.isPt ? 'Recorde' : 'Best' }} {{ best }}<span v-if="challengeResult !== null"> · {{ locale.isPt ? 'Pontos' : 'Points' }} {{ challengeResult }}</span></p>
+      </div>
+      <p class="text-xs text-amber">{{ locale.isPt ? 'VEZ:' : 'TURN:' }} <span :class="turn === 'r' ? 'text-danger' : 'text-ink'">{{ turn === 'r' ? (locale.current === 'pt-BR' ? 'VERMELHO' : 'RED') : (locale.current === 'pt-BR' ? 'PRETO' : 'BLACK') }}</span></p>
+      <div :class="{ 'salon-board': edition.remastered }" class="grid grid-cols-8 gap-0 bg-void-deep border border-surface-600 mx-auto" style="width: 100%; max-width: 30rem;" @keydown="navigate" role="group" :aria-label="locale.isPt ? 'Tabuleiro, use as setas para navegar' : 'Board, use arrow keys to navigate'">
         <template v-for="(row, r) in board" :key="`r-${r}`">
           <button type="button"
             :aria-label="squareLabel(r, c, piece)"
@@ -224,8 +245,19 @@ function onQuit() { router.push('/') }
           </button>
         </template>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ VOCÊ VENCEU ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DERROTADO ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VOCÊ VENCEU ★' : '★ YOU WIN ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ DERROTADO ✕' : '✕ DEFEAT ✕' }}</p>
     </div>
   </CrtFrame>
 </template>
+
+<style scoped>
+.salon-board { border:6px solid #806b49; border-radius:.45rem; overflow:hidden; box-shadow:0 10px 25px #07100d55; }
+.salon-board .bg-surface-700 { background:#435b50; }
+.salon-board .bg-void-deep { background:#243a35; }
+.salon-board button { position:relative; }
+.salon-board button[aria-pressed="true"] { outline:3px solid #ffc875; outline-offset:-3px; }
+.salon-board button.ring-cyan::after { content:''; position:absolute; bottom:8%; right:8%; width:16%; height:16%; background:#9df8e1; border-radius:50%; }
+.salon-board button:focus-visible { outline:3px solid white; outline-offset:-3px; }
+.salon-board .rounded-full { box-shadow:inset 0 -3px 0 #0006,inset 0 2px 0 #ffffff36,0 2px 3px #07100d99; }
+</style>

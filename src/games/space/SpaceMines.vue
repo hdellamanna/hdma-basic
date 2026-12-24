@@ -69,12 +69,14 @@ function defuse() {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
   if (status.value !== 'playing') return
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault()
   if (e.key === 'ArrowUp' || e.key === 'w') move(0, -1)
   if (e.key === 'ArrowDown' || e.key === 's') move(0, 1)
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-1, 0)
   if (e.key === 'ArrowRight' || e.key === 'd') move(1, 0)
-  if (e.key === ' ') { e.preventDefault(); defuse() }
+  if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); defuse() }
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -99,8 +101,8 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-3">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">DEFUSED <span class="text-amber">{{ defused }}</span>/10</span>
-        <span class="text-ink-muted">MOVES {{ moves }}</span>
+        <span class="text-cyan">{{ locale.isPt ? 'DESARMADAS' : 'DEFUSED' }} <span class="text-amber">{{ defused }}</span>/10</span>
+        <span class="text-ink-muted">{{ locale.isPt ? 'JOGADAS' : 'MOVES' }} {{ moves }}</span>
       </p>
       <div class="game-tile-map bg-void-deep p-1 border border-surface-600" :style="{ '--columns': W }">
         <div
@@ -129,16 +131,16 @@ function onQuit() { router.push('/') }
           </div>
         </div>
       </div>
-      <button class="arcade-btn arcade-btn-amber w-full" @click="defuse">⌬ DEFUSE</button>
-      <div class="grid grid-cols-3 gap-1 sm:hidden">
+      <button class="arcade-btn arcade-btn-amber w-full" @click="defuse">{{ locale.isPt ? '⌬ DESARMAR' : '⌬ DEFUSE' }}</button>
+      <div class="grid grid-cols-3 gap-1">
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ CLEAR ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ CAMPO LIMPO ★' : '★ CLEAR ★' }}</p>
       <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ BOOM! ✕</p>
     </div>
   </CrtFrame>

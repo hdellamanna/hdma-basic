@@ -128,8 +128,8 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">TURN <span :class="turn > 32 ? 'danger-phosphor' : 'text-amber'">{{ turn }}</span>/40</span>
-        <span class="text-amber">DIGS {{ moves }}/5</span>
+        <span class="text-cyan">{{ locale.isPt ? 'TURNO' : 'TURN' }} <span :class="turn > 32 ? 'danger-phosphor' : 'text-amber'">{{ turn }}</span>/40</span>
+        <span class="text-amber">{{ locale.isPt ? 'ESCAVAÇÕES' : 'DIGS' }} {{ moves }}/5</span>
       </p>
       <div class="game-tile-map bg-void-deep p-1 border border-surface-600" :style="{ '--columns': W }">
         <template v-for="y in H" :key="`r-${y}`">
@@ -139,26 +139,25 @@ function onQuit() { router.push('/') }
             class="game-map-cell border border-surface-700"
             :class="player.x === x - 1 && player.y === y - 1 ? 'border-amber' : ''"
           >
-            <span v-if="x === 1 || x === W || y === 1 || y === H" class="text-ink-dim">:</span>
-            <span v-else-if="player.x === x - 1 && player.y === y - 1" class="amber-phosphor text-shadow-neon font-bold">*</span>
+            <span v-if="player.x === x - 1 && player.y === y - 1" class="amber-phosphor text-shadow-neon font-bold">*</span>
+            <span v-else-if="x === 1 || x === W || y === 1 || y === H" class="text-ink-dim">:</span>
             <span v-else-if="skeletons.some((s) => s.x === x - 1 && s.y === y - 1)" class="danger-phosphor font-bold">X</span>
             <span v-else-if="holes.some((h) => h.x === x - 1 && h.y === y - 1)" class="text-ink-muted">O</span>
           </div>
         </template>
       </div>
-      <div class="grid grid-cols-4 gap-1 sm:hidden">
+      <div class="grid grid-cols-3 gap-1">
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">W</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑ W</button>
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">A</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">S</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">D</button>
-        <div></div>
-        <button class="arcade-btn arcade-btn-amber text-[10px] py-1" @click="dig">DIG</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">← A</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓ S</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→ D</button>
+        <button class="col-span-3 arcade-btn arcade-btn-amber text-[10px] py-1" @click="dig">{{ locale.isPt ? 'CAVAR' : 'DIG' }}</button>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-12 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ESCAPED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DOOMED ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VOCÊ ESCAPOU ★' : '★ ESCAPED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FIM DE JOGO ✕' : '✕ DOOMED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

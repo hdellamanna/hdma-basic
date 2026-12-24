@@ -78,16 +78,16 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2 text-amber">
-      <p class="text-danger text-lg">BOMBS: <span class="font-bold">{{ bombs }}</span></p>
+      <p class="text-danger text-lg">{{ locale.isPt ? 'BOMBAS:' : 'BOMBS:' }} <span class="font-bold">{{ bombs }}</span></p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-3 h-32 text-xs space-y-0.5" />
       <form v-if="status === 'playing'" class="grid grid-cols-3 gap-1" @submit.prevent="submit">
         <input v-model="xi" :aria-label="locale.isPt ? 'Coordenada X' : 'X coordinate'" type="number" min="0" max="9" placeholder="X" class="bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green text-center" />
         <input v-model="yi" :aria-label="locale.isPt ? 'Coordenada Y' : 'Y coordinate'" type="number" min="0" max="9" placeholder="Y" class="bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green text-center" />
         <input v-model="di" :aria-label="locale.isPt ? 'Distância D' : 'Distance D'" type="number" min="0" max="9" placeholder="D" class="bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green text-center" />
-        <button class="col-span-3 arcade-btn">💣 FIRE</button>
+        <button class="col-span-3 arcade-btn">{{ locale.isPt ? '💣 ATIRAR' : '💣 FIRE' }}</button>
       </form>
       <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-2">★ BOOM! ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center py-2">✕ CAPTURED ✕</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center py-2">{{ locale.isPt ? '✕ CAPTURADO ✕' : '✕ CAPTURED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

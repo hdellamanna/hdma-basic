@@ -134,12 +134,12 @@ function onQuit() { router.push('/') }
       <p class="text-ink-muted text-sm mb-2">
         {{ locale.current === 'pt-BR' ? 'Atire com ESPAÇO. Mova com setas.' : 'Shoot with SPACE. Move with arrows.' }}
       </p>
-      <p class="text-cyan text-xs mb-4">Wave 1-3</p>
+      <p class="text-cyan text-xs mb-4">{{ locale.isPt ? 'Ondas 1–3' : 'Wave 1-3' }}</p>
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
       <div class="text-xs text-ink-muted flex items-center justify-between">
-        <span>WAVE <span class="text-amber">{{ wave }}/3</span></span>
+        <span>{{ locale.isPt ? 'ONDA' : 'WAVE' }} <span class="text-amber">{{ wave }}/3</span></span>
       </div>
       <div class="relative bg-void-deep border border-surface-600 overflow-hidden" :style="{ aspectRatio: `${W} / ${H}` }">
         <div
@@ -162,11 +162,11 @@ function onQuit() { router.push('/') }
       </div>
       <div v-if="status === 'playing'" class="grid grid-cols-3 gap-2">
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-2" :aria-label="locale.current === 'pt-BR' ? 'Mover para a esquerda' : 'Move left'" @click="moveShip(-15)">◀</button>
-        <button class="min-h-11 touch-manipulation arcade-btn-amber text-[10px] py-2" @click="shoot">FIRE</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-amber text-[10px] py-2" @click="shoot">{{ locale.isPt ? 'ATIRAR' : 'FIRE' }}</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-2" :aria-label="locale.current === 'pt-BR' ? 'Mover para a direita' : 'Move right'" @click="moveShip(15)">▶</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ GALAXY SAVED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DESTROYED ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ GALÁXIA SALVA ★' : '★ GALAXY SAVED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ NAVE DESTRUÍDA ✕' : '✕ DESTROYED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

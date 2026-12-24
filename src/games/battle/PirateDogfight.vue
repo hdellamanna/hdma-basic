@@ -159,16 +159,16 @@ function onQuit() { router.push('/') }
           :style="{ left: `${shipX / W * 100}%`, top: `${shipY / H * 100}%`, transform: 'translate(-50%, -50%)' }"
         >▲</div>
       </div>
-      <p class="text-xs text-amber">SCORE <span class="font-bold">{{ score }}</span>/100</p>
+      <p class="text-xs text-amber">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="font-bold">{{ score }}</span>/100</p>
       <div v-if="status === 'playing'" class="grid grid-cols-3 gap-2">
         <button class="min-h-11 touch-manipulation arcade-btn-ghost col-start-2" :aria-label="locale.current === 'pt-BR' ? 'Subir' : 'Move up'" @click="move(0, -10)">↑</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost col-start-1 border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a esquerda' : 'Move left'" @click="move(-12, 0)">←</button>
-        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="shoot">FIRE</button>
+        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="shoot">{{ locale.isPt ? 'ATIRAR' : 'FIRE' }}</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a direita' : 'Move right'" @click="move(12, 0)">→</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost col-start-2" :aria-label="locale.current === 'pt-BR' ? 'Descer' : 'Move down'" @click="move(0, 10)">↓</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ACE PILOT ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ SHOT DOWN ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ ÁS DA AVIAÇÃO ★' : '★ ACE PILOT ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ AVIÃO ABATIDO ✕' : '✕ SHOT DOWN ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

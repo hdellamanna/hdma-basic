@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Haunted House — Reconstructed from "Write Your Own Adventure Programs" (Usborne 1983)
- * Original program by Jenny Tyler & Les Howarth. 26 rooms, 11 objects, 7 treasures, 2 endings.
+ * Adaptation of the adventure by Jenny Tyler & Les Howarth: 26 rooms, 11 objects, 3 treasures.
  * This is a faithful but modernized recreation: command parser, 2-word verbs, parser hints.
  */
 import { ref, computed, onMounted } from 'vue'
@@ -49,7 +49,7 @@ const ui = {
   carrying: { 'pt-BR': 'Inventário:', en: 'Carrying:' },
   emptyHands: { 'pt-BR': '(mãos vazias)', en: '(empty hands)' },
   scoreIs: { 'pt-BR': 'Pontuação:', en: 'Score:' },
-  treasuresLeft: { 'pt-BR': 'tesouros restantes', en: 'treasures left' },
+  treasuresCollected: { 'pt-BR': 'tesouros coletados', en: 'treasures collected' },
   prompt: { 'pt-BR': '>', en: '>' },
   helpText: {
     'pt-BR': `Comandos (até 2 palavras):
@@ -57,13 +57,15 @@ const ui = {
   PEGAR [objeto] / LARGAR [objeto]
   EXAMINAR [objeto]
   ABRIR [objeto] / ACENDER [objeto]
-  INVENTARIO / PONTOS / AJUDA / SAIR
+  MATAR [criatura] / BEBER [objeto]
+  INVENTÁRIO / PONTOS / AJUDA / SAIR
   Para abrir portas trancadas você pode precisar de uma chave.`,
     en: `Commands (up to 2 words):
   GO [N|S|E|W|U|D] (or NORTH/SOUTH/EAST/WEST/UP/DOWN)
   GET [object] / DROP [object]
   EXAMINE [object]
   OPEN [object] / LIGHT [object]
+  KILL [creature] / DRINK [object]
   INVENTORY / SCORE / HELP / QUIT
   Locked doors may need a key.`,
   },
@@ -76,8 +78,8 @@ const ui = {
     en: '*** You escaped alive! Congratulations! ***',
   },
   treasureCount: {
-    'pt-BR': 'Você coletou todos os 7 tesouros!',
-    en: 'You collected all 7 treasures!',
+    'pt-BR': 'Você coletou todos os 3 tesouros!',
+    en: 'You collected all 3 treasures!',
   },
   needMore: {
     'pt-BR': 'Você precisa de mais tesouros para escapar.',
@@ -116,7 +118,6 @@ const ui = {
 // Game state
 const score = ref(0)
 const turns = ref(0)
-const inventory = ref<string[]>([])
 const currentRoom = ref<number>(0)
 const log = ref<string[]>([])
 const firstLogIndex = ref(0)
@@ -147,6 +148,9 @@ const obj = ref([
   { name: { 'pt-BR': 'corda', en: 'rope' }, loc: 6, portable: true, treasure: false },
   { name: { 'pt-BR': 'espelho', en: 'mirror' }, loc: 13, portable: true, treasure: false },
 ])
+
+const inventory = computed(() => obj.value.filter(item => item.loc === 100).map(item => item.name[locale.current]))
+const treasureTotal = computed(() => obj.value.filter(item => item.treasure).length)
 
 // 26 rooms in a grid. Each room: name + exits + locks + danger
 // Layout: 5x5 + 1 basement
@@ -190,12 +194,12 @@ const exits = ref([
   /* 3 jantar */       { n: 4, s: 10, e: -1, w: 2, u: -1, d: -1 },
   /* 4 corredor O */   { n: 8, s: 3, e: -1, w: -1, u: -1, d: -1 },
   /* 5 escada */       { n: 0, s: -1, e: 10, w: -1, u: 6, d: 11 },
-  /* 6 sótão */        { n: -1, s: -1, e: 7, w: -1, u: -1, d: 5 },
+  /* 6 sótão */        { n: -1, s: -1, e: 7, w: 9, u: 23, d: 5 },
   /* 7 quarto */       { n: -1, s: -1, e: -1, w: 6, u: -1, d: -1 },
   /* 8 banheiro */     { n: -1, s: 4, e: -1, w: -1, u: -1, d: -1 },
   /* 9 hospede */      { n: -1, s: -1, e: 6, w: -1, u: -1, d: -1 },
   /* 10 central */     { n: 3, s: 14, e: 16, w: 5, u: -1, d: -1 },
-  /* 11 porao */       { n: -1, s: -1, e: 12, w: -1, u: 5, d: -1 },
+  /* 11 porao */       { n: -1, s: -1, e: 12, w: 24, u: 5, d: -1 },
   /* 12 adega */       { n: -1, s: -1, e: 13, w: 11, u: -1, d: -1 },
   /* 13 espelhos */    { n: -1, s: -1, e: -1, w: 12, u: -1, d: -1 },
   /* 14 corredor esc.*/{ n: 10, s: 18, e: -1, w: 15, u: -1, d: -1 },
@@ -208,7 +212,7 @@ const exits = ref([
   /* 21 cripta */      { n: -1, s: -1, e: -1, w: 20, u: -1, d: -1 },
   /* 22 saida */       { n: -1, s: -1, e: -1, w: 17, u: -1, d: -1 },
   /* 23 telhado */     { n: -1, s: -1, e: -1, w: -1, u: -1, d: 6 },
-  /* 24 cozinha velha*/{ n: -1, s: -1, e: 25, w: 11, u: -1, d: -1 },
+  /* 24 cozinha velha*/{ n: 11, s: -1, e: 25, w: -1, u: -1, d: -1 },
   /* 25 cofre */       { n: -1, s: -1, e: -1, w: 24, u: -1, d: -1 },
 ])
 
@@ -281,6 +285,7 @@ function logMsg(msg: string, color = 'text-amber') {
 
 function findObjectIdx(name: string): number {
   const n = name.toLowerCase().trim()
+  if (!n) return -1
   return obj.value.findIndex((o, i) => {
     const nname = o.name[locale.current].toLowerCase()
     return nname === n || nname.startsWith(n) || n.startsWith(nname)
@@ -328,7 +333,7 @@ function checkWin() {
       const o = obj.value.find((oo) => oo.name[locale.current] === name)
       return o?.treasure
     })
-    if (treasures.length >= 3) {
+    if (treasures.length === treasureTotal.value) {
       escaped.value = true
       won.value = true
       gameOver.value = true
@@ -336,7 +341,7 @@ function checkWin() {
       logMsg(ui.treasureCount[locale.current], 'text-amber')
       logMsg(ui.youEscaped[locale.current], 'text-amber')
     } else {
-      logMsg(`${ui.needMore[locale.current]} (${treasures.length}/3)`, 'text-amber')
+      logMsg(`${ui.needMore[locale.current]} (${treasures.length}/${treasureTotal.value})`, 'text-amber')
     }
   }
 }
@@ -362,16 +367,14 @@ function move(dirKey: 'n'|'s'|'e'|'w'|'u'|'d') {
     logMsg(locale.current === 'pt-BR' ? 'Uma cobra bloqueia a saída! Mate-a primeiro.' : 'A snake blocks the exit! Kill it first.', 'text-danger')
     return
   }
+  if (currentRoom.value === 11 && target === 24 && !ghostsBanished.value) {
+    logMsg(locale.isPt ? 'Fantasmas guardam a cozinha. Talvez temam o próprio reflexo.' : 'Ghosts guard the kitchen. Perhaps they fear their own reflection.', 'text-amber')
+    return
+  }
   currentRoom.value = target
-  turns.value++
   // Room events
   if (currentRoom.value === 6 && batDisturbed.value) {
     logMsg(locale.current === 'pt-BR' ? 'Morcegos voam para cima! Você cai.' : 'Bats fly up! You fall.', 'text-danger')
-    die()
-    return
-  }
-  if (currentRoom.value === 11 && !ghostsBanished.value) {
-    logMsg(locale.current === 'pt-BR' ? 'Fantasmas bloqueiam o caminho!' : 'Ghosts block the path!', 'text-danger')
     die()
     return
   }
@@ -402,7 +405,6 @@ function getItem(name: string) {
     logMsg(ui.alreadyHave[locale.current], 'text-ink-muted')
     return
   }
-  inventory.value.push(nameStr)
   o.loc = 100 // carried
   if (o.treasure) score.value += 5
   sfx.coin()
@@ -424,7 +426,6 @@ function dropItem(name: string) {
     logMsg(ui.dontHave[locale.current], 'text-danger')
     return
   }
-  inventory.value.splice(i, 1)
   o.loc = currentRoom.value
   if (o.treasure) score.value -= 5
   logMsg(ui.dropped[locale.current], 'text-ink-muted')
@@ -513,7 +514,7 @@ function killTarget(name: string) {
     if (hasObject(locale.current === 'pt-BR' ? 'espelho' : 'mirror')) {
       ghostsBanished.value = true
       sfx.powerup()
-      logMsg(locale.current === 'pt-BR' ? 'Os fantasmas se vêem no espelho e somem!' : 'The ghosts see themselves in the mirror and vanish!', 'text-amber')
+      logMsg(locale.current === 'pt-BR' ? 'Os fantasmas se veem no espelho e somem!' : 'The ghosts see themselves in the mirror and vanish!', 'text-amber')
     } else {
       logMsg(locale.current === 'pt-BR' ? 'Os fantasmas riem de você.' : 'The ghosts laugh at you.', 'text-danger')
       die()
@@ -539,7 +540,6 @@ function drinkItem(name: string) {
     drankPotion.value = true
     sfx.powerup()
     logMsg(locale.current === 'pt-BR' ? 'Você bebe a poção. Tudo brilha.' : 'You drink the potion. Everything glows.', 'text-cyan')
-    inventory.value = inventory.value.filter((n) => n !== obj.value[7].name[locale.current])
     obj.value[7].loc = 200
   } else {
     logMsg(ui.dontHave[locale.current], 'text-danger')
@@ -558,6 +558,9 @@ function parse(input: string) {
   const noun = parts.slice(1).join(' ')
   const r = locale.current
   const verbMap: Record<string, string> = {
+    go: 'go', north: 'go', south: 'go', east: 'go', west: 'go', up: 'go', down: 'go',
+    e: 'go', w: 'go', u: 'go', d: 'go', get: 'get', take: 'get', inventory: 'inv', inventário: 'inv',
+    examine: 'examine', look: 'examine', open: 'open', light: 'light', kill: 'kill', drink: 'drink',
     ir: 'go', norte: 'go', sul: 'go', leste: 'go', oeste: 'go', cima: 'go', baixo: 'go',
     n: 'go', s: 'go', l: 'go', o: 'go', c: 'go', b: 'go',
     pegar: 'get', pegar2: 'get', drop: 'drop', dropar: 'drop', largar: 'drop',
@@ -573,6 +576,7 @@ function parse(input: string) {
   if (verb === 'go') {
     // direction
     const dMap: Record<string, 'n'|'s'|'e'|'w'|'u'|'d'> = {
+      north: 'n', south: 's', east: 'e', west: 'w', up: 'u', down: 'd',
       norte: 'n', n: 'n', sul: 's', s: 's', leste: 'e', l: 'e', e: 'e',
       oeste: 'w', o: 'w', w: 'w', cima: 'u', c: 'u', u: 'u', baixo: 'd', b: 'd', d: 'd',
     }
@@ -584,7 +588,7 @@ function parse(input: string) {
 
   if (verb === 'get') { getItem(noun); return }
   if (verb === 'drop') { dropItem(noun); return }
-  if (verb === 'examine') { examineItem(noun); return }
+  if (verb === 'examine') { if (noun) examineItem(noun); else lookAround(); return }
   if (verb === 'open') { openItem(noun); return }
   if (verb === 'light') { lightItem(noun); return }
   if (verb === 'kill') { killTarget(noun); return }
@@ -596,7 +600,7 @@ function parse(input: string) {
   }
   if (verb === 'score') {
     const treasures = obj.value.filter((o) => o.treasure && inventory.value.includes(o.name[r])).length
-    logMsg(`${ui.scoreIs[r]} ${score.value} (${treasures}/7 ${ui.treasuresLeft[r]})`, 'text-amber')
+    logMsg(`${ui.scoreIs[r]} ${score.value} (${treasures}/${treasureTotal.value} ${ui.treasuresCollected[r]})`, 'text-amber')
     return
   }
   if (verb === 'help') {
@@ -619,7 +623,6 @@ function submit() {
 function reset() {
   score.value = 0
   turns.value = 0
-  inventory.value = []
   currentRoom.value = 0
   log.value = []
   firstLogIndex.value = 0
@@ -681,11 +684,11 @@ function onQuit() {
       </h2>
       <p class="text-ink-muted text-sm mb-1">
         {{ locale.current === 'pt-BR'
-          ? 'A casa mal-assombrada te espera. 26 salas, 7 tesouros, 2 finais.'
-          : 'The haunted house awaits. 26 rooms, 7 treasures, 2 endings.' }}
+          ? 'A casa mal-assombrada te espera. 26 salas, 3 tesouros, 2 finais.'
+          : 'The haunted house awaits. 26 rooms, 3 treasures, 2 endings.' }}
       </p>
       <p class="text-cyan text-xs mb-6">
-        {{ locale.current === 'pt-BR' ? 'Colete pelo menos 3 tesouros para escapar.' : 'Collect at least 3 treasures to escape.' }}
+        {{ locale.current === 'pt-BR' ? 'Colete os três tesouros para escapar.' : 'Collect all 3 treasures to escape.' }}
       </p>
       <button class="arcade-btn arcade-btn-amber" @click="reset">
         ▶ {{ ui.pressStart[locale.current] }}

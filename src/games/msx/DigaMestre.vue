@@ -73,7 +73,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">WINS <span class="text-amber">{{ wins }}</span>/3</p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'VITÓRIAS' : 'WINS' }} <span class="text-amber">{{ wins }}</span>/3</p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <form v-if="status === 'playing'" class="flex gap-1" @submit.prevent="submit">
         <input
@@ -84,7 +84,7 @@ function onQuit() { router.push('/') }
           autofocus
         />
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ DESCOBRIU ★</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ DESCOBRIU ★' : '★ YOU FOUND IT ★' }}</p>
     </div>
   </CrtFrame>
 </template>

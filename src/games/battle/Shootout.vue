@@ -86,7 +86,7 @@ function onQuit() { router.push('/') }
       <p class="text-ink-muted text-sm mb-4">
         {{ locale.current === 'pt-BR' ? 'Dê 10 passos. Atire quando vir HE DRAWS. ESPAÇO.' : 'Take 10 paces. Shoot when HE DRAWS appears. SPACE.' }}
       </p>
-      <button class="arcade-btn arcade-btn-amber" @click="start">▶ DRAW!</button>
+      <button class="arcade-btn arcade-btn-amber" @click="start">{{ locale.isPt ? '▶ SAQUE!' : '▶ DRAW!' }}</button>
     </div>
     <div v-else class="font-mono text-center py-12 space-y-4">
       <p
@@ -96,15 +96,15 @@ function onQuit() { router.push('/') }
       <p
         v-else-if="phase === 'draw'"
         class="font-display text-5xl danger-phosphor text-shadow-neon animate-pulse"
-      >HE DRAWS!</p>
+      >{{ locale.isPt ? 'ELE SACOU!' : 'HE DRAWS!' }}</p>
       <button
         v-if="phase !== 'result'"
         class="arcade-btn arcade-btn-magenta text-2xl px-8 py-4"
         @click="shoot"
-      >☠ FIRE</button>
+      >{{ locale.isPt ? '☠ ATIRAR' : '☠ FIRE' }}</button>
       <p v-if="phase === 'result'" class="text-2xl">
-        <span v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display">★ YOU SHOT FIRST ★</span>
-        <span v-else class="danger-phosphor text-shadow-neon font-display">✕ YOU'RE DEAD ✕</span>
+        <span v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display">{{ locale.isPt ? '★ VOCÊ ATIROU PRIMEIRO ★' : '★ YOU SHOT FIRST ★' }}</span>
+        <span v-else class="danger-phosphor text-shadow-neon font-display">{{ locale.isPt ? '✕ VOCÊ MORREU ✕' : '✕ YOU\'RE DEAD ✕' }}</span>
       </p>
     </div>
   </CrtFrame>

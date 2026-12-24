@@ -127,8 +127,8 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="font-mono space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">LEVEL <span class="text-amber">{{ level + 1 }}</span>/5</span>
-        <span class="text-ink-muted">FUEL <span :class="fuel < 20 ? 'danger-phosphor' : 'text-cyan'">{{ fuel.toFixed(0) }}</span></span>
+        <span class="text-cyan">{{ locale.isPt ? 'NÍVEL' : 'LEVEL' }} <span class="text-amber">{{ level + 1 }}</span>/5</span>
+        <span class="text-ink-muted">{{ locale.isPt ? 'COMBUSTÍVEL' : 'FUEL' }} <span :class="fuel < 20 ? 'danger-phosphor' : 'text-cyan'">{{ fuel.toFixed(0) }}</span></span>
       </p>
       <div class="text-xs flex justify-between">
         <span class="text-ink-muted">v <span :class="vSpeed > 5 ? 'danger-phosphor' : 'phosphor'">{{ vSpeed.toFixed(1) }}</span></span>
@@ -148,12 +148,12 @@ function onQuit() { router.push('/') }
       </div>
       <div class="grid grid-cols-3 gap-1">
         <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" :disabled="landed || status !== 'playing'" @click="burn(0, -2)">◀ L</button>
-        <button class="arcade-btn arcade-btn-amber text-[10px] py-1.5" :disabled="landed || status !== 'playing'" @click="burn(3, 0)">▼ BRAKE</button>
+        <button class="arcade-btn arcade-btn-amber text-[10px] py-1.5" :disabled="landed || status !== 'playing'" @click="burn(3, 0)">{{ locale.isPt ? '▼ FREAR' : '▼ BRAKE' }}</button>
         <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" :disabled="landed || status !== 'playing'" @click="burn(0, 2)">R ▶</button>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ALL TOUCHDOWNS ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ CRASHED ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ TODOS OS POUSOS CONCLUÍDOS ★' : '★ ALL TOUCHDOWNS ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ COLISÃO ✕' : '✕ CRASHED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

@@ -124,13 +124,13 @@ function onQuit() { router.push('/') }
           :style="{ left: `${shipX / W * 100}%`, top: `${10 / H * 100}%`, transform: 'translate(-50%, -50%)' }"
         >▼</div>
       </div>
-      <p class="text-xs text-amber">HITS <span class="font-bold">{{ score }}</span>/3</p>
+      <p class="text-xs text-amber">{{ locale.isPt ? 'ACERTOS' : 'HITS' }} <span class="font-bold">{{ score }}</span>/3</p>
       <div v-if="status === 'playing'" class="grid grid-cols-3 gap-2">
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a esquerda' : 'Move left'" @click="move(-15)">◀</button>
-        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="drop">BOMB</button>
+        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="drop">{{ locale.isPt ? 'BOMBA' : 'BOMB' }}</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a direita' : 'Move right'" @click="move(15)">▶</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ MISSION COMPLETE ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ MISSÃO COMPLETA ★' : '★ MISSION COMPLETE ★' }}</p>
     </div>
   </CrtFrame>
 </template>

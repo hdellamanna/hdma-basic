@@ -120,19 +120,19 @@ function onQuit() { router.push('/') }
     <div v-else class="space-y-2">
       <div class="flex items-center justify-between text-xs">
         <span class="text-cyan">⏱ {{ timeLeft }}s</span>
-        <span class="text-amber">SCORE {{ score }}</span>
+        <span class="text-amber">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} {{ score }}</span>
       </div>
       <svg :viewBox="`0 0 ${W} ${H}`" class="mx-auto w-full max-w-sm border border-surface-600 bg-void-deep" aria-hidden="true">
         <circle v-for="(asteroid, index) in asteroids" :key="index"
           :cx="asteroid.x" :cy="asteroid.y" :r="asteroid.size / 2" fill="#ff7676" />
         <path :transform="`translate(${shipX}, ${SHIP_Y})`" d="M 0 -8 L 9 8 H -9 Z" fill="#77f277" />
       </svg>
-      <div class="grid grid-cols-2 gap-1 sm:hidden">
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-2" @click="move(-15)">◀</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-2" @click="move(15)">▶</button>
+      <div class="grid grid-cols-2 gap-1">
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-2" @click="move(-15)">◀</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-2" @click="move(15)">▶</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ BELT CROSSED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DESTROYED ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ CINTURÃO ATRAVESSADO ★' : '★ BELT CROSSED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ NAVE DESTRUÍDA ✕' : '✕ DESTROYED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

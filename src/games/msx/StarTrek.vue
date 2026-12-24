@@ -164,9 +164,9 @@ function onQuit() { router.push('/') }
         <button class="arcade-btn-magenta text-[10px] py-1" @click="fire('port', true)">E T</button>
         <button class="arcade-btn-magenta text-[10px] py-1" @click="fire('stbd', true)">R T</button>
       </div>
-      <button class="arcade-btn w-full" @click="shield">⌬ SHIELDS</button>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ GALAXY SAVED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DESTROYED ✕</p>
+      <button class="arcade-btn w-full" @click="shield">{{ locale.isPt ? '⌬ ESCUDOS' : '⌬ SHIELDS' }}</button>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ GALÁXIA SALVA ★' : '★ GALAXY SAVED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ NAVE DESTRUÍDA ✕' : '✕ DESTROYED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

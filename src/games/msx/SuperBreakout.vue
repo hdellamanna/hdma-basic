@@ -4,6 +4,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import { useAudio } from '../../composables/useAudio'
+import GlassBreakout from './GlassBreakout.vue'
 import CrtFrame from '../../components/CrtFrame.vue'
 
 const router = useRouter()
@@ -24,7 +25,6 @@ function buildBricks() {
   bricks.value = []
   for (let r = 0; r < 5; r++) {
     for (let c = 0; c < 10; c++) {
-      if (edition.remastered && Math.abs(c - 4.5) > r + level.value) continue
       bricks.value.push({ x: 25 + c * 30, y: 20 + r * 20, alive: true })
     }
   }
@@ -87,7 +87,9 @@ function move(dx: number) {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
   if (status.value !== 'playing') return
+  if (['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault()
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-25)
   if (e.key === 'ArrowRight' || e.key === 'd') move(25)
 }
@@ -102,7 +104,8 @@ function onQuit() { router.push('/') }
 </script>
 
 <template>
-  <CrtFrame
+  <GlassBreakout v-if="edition.remastered" />
+  <CrtFrame v-else
     :score="score"
     :lives="lives"
     :status="status"
@@ -117,19 +120,19 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
-      <p class="text-xs text-cyan">LEVEL <span class="text-amber">{{ level }}</span>/3</p>
+      <p class="text-xs text-cyan">{{ locale.isPt ? 'NÍVEL' : 'LEVEL' }} <span class="text-amber">{{ level }}</span>/3</p>
       <svg :viewBox="`0 0 ${W} ${H}`" class="block w-full max-w-[320px] mx-auto bg-void-deep border border-surface-600" role="img" aria-label="Super Breakout">
         <rect v-for="(brick, i) in bricks" :key="i" v-show="brick.alive"
-          :x="brick.x - 14" :y="brick.y - 8" width="28" height="16" :class="edition.remastered ? 'vitrail-brick' : 'fill-current text-amber'"  />
+          :x="brick.x - 14" :y="brick.y - 8" width="28" height="16" class="fill-current text-amber" />
         <circle :cx="ball.x" :cy="ball.y" r="3" class="fill-current text-phosphor-green" />
         <rect :x="paddle.x - paddle.w / 2" :y="H - 17" :width="paddle.w" height="4" class="fill-current text-phosphor-green" />
       </svg>
-      <div class="grid grid-cols-2 gap-1 sm:hidden">
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-25)">◀</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(25)">▶</button>
+      <div class="grid grid-cols-2 gap-1">
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-25)">◀</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(25)">▶</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ CHAMPION ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ GAME OVER ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ CAMPEÃO ★' : '★ CHAMPION ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FIM DE JOGO ✕' : '✕ GAME OVER ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onUnmounted, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import GameLog from '../../components/GameLog.vue'
@@ -77,13 +77,7 @@ function submit() {
   }
 }
 
-function onKey(e: KeyboardEvent) {
-  if (e.key === 'Enter') submit()
-}
-
-onMounted(() => window.addEventListener('keydown', onKey))
 onUnmounted(() => {
-  window.removeEventListener('keydown', onKey)
   if (timer) clearInterval(timer)
 })
 
@@ -105,7 +99,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">SCORE <span :class="score < 100 ? 'danger-phosphor' : 'amber-phosphor'">{{ score }}</span> / 500</p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span :class="score < 100 ? 'danger-phosphor' : 'amber-phosphor'">{{ score }}</span> / 500</p>
       <GameLog :entries="log" :limit="8" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <form v-if="status === 'playing'" class="flex gap-1" @submit.prevent="submit">
         <input
@@ -118,8 +112,8 @@ function onQuit() { router.push('/') }
           autofocus
         />
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ VENCEU ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ ESCRAVO ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VENCEU ★' : '★ YOU WIN ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ ESCRAVO ✕' : '✕ ENSLAVED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

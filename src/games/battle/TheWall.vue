@@ -73,19 +73,19 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="font-mono space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">WALL <span :class="wall >= 20 ? 'amber-phosphor' : 'text-amber'">{{ wall }}</span>/20</span>
-        <span class="text-cyan">SOLDIERS {{ soldiers }}</span>
-        <span :class="enemyDist < 30 ? 'danger-phosphor' : 'text-amber'">ENEMY {{ enemyDist }}</span>
-        <span>TURN {{ turn }}/12</span>
+        <span class="text-cyan">{{ locale.isPt ? 'MURO' : 'WALL' }} <span :class="wall >= 20 ? 'amber-phosphor' : 'text-amber'">{{ wall }}</span>/20</span>
+        <span class="text-cyan">{{ locale.isPt ? 'SOLDADOS' : 'SOLDIERS' }} {{ soldiers }}</span>
+        <span :class="enemyDist < 30 ? 'danger-phosphor' : 'text-amber'">{{ locale.isPt ? 'INIMIGO' : 'ENEMY' }} {{ enemyDist }}</span>
+        <span>{{ locale.isPt ? 'TURNO' : 'TURN' }} {{ turn }}/12</span>
       </p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-20 text-xs space-y-0.5" />
       <div v-if="status === 'playing'" class="grid grid-cols-2 gap-2">
         <button class="arcade-btn" @click="advance(8)">{{ locale.current === 'pt-BR' ? 'Aguardar' : 'Wait' }}</button>
-        <button class="arcade-btn" @click="build">🧱 Build (-1)</button>
-        <button class="arcade-btn arcade-btn-amber" @click="fortify">⛓ Fortify (-2)</button>
+        <button class="arcade-btn" @click="build">{{ locale.isPt ? '🧱 Construir (-1)' : '🧱 Build (-1)' }}</button>
+        <button class="arcade-btn arcade-btn-amber" @click="fortify">{{ locale.isPt ? '⛓ Reforçar (-2)' : '⛓ Fortify (-2)' }}</button>
       </div>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ WALL HELD ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ FALLEN ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ O MURO RESISTIU ★' : '★ WALL HELD ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ O MURO CAIU ✕' : '✕ FALLEN ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import { useAudio } from '../../composables/useAudio'
+import GameLog from '../../components/GameLog.vue'
 import CrtFrame from '../../components/CrtFrame.vue'
 
 const router = useRouter()
@@ -26,7 +27,7 @@ function start() {
     { x: 2, y: 0, team: 'B' }, { x: 2, y: 1, team: 'B' },
     { x: 3, y: 0, team: 'B' }, { x: 3, y: 1, team: 'B' },
   ]
-  log.value = [locale.current === 'pt-BR' ? 'Vire o castelo (W=B) em 8 turnos.' : 'Take the castle (B) in 8 turns.']
+  log.value = []
 }
 
 function select(i: number) {
@@ -46,7 +47,6 @@ function moveTo(x: number, y: number) {
   const enemyIdx = troops.value.findIndex((tt) => tt.x === x && tt.y === y)
   if (enemyIdx !== -1) {
     if (troops.value[enemyIdx].team === 'B') {
-      // 50% win
       if (Math.random() < 0.6) {
         troops.value.splice(enemyIdx, 1)
         troops.value[selectedIdx.value].x = x
@@ -76,6 +76,24 @@ function moveTo(x: number, y: number) {
   }
 }
 
+function at(x: number, y: number) {
+  return troops.value.findIndex((unit) => unit.x === x && unit.y === y)
+}
+
+function activate(x: number, y: number) {
+  const index = at(x, y)
+  if (troops.value[index]?.team === 'A') select(index)
+  else moveTo(x, y)
+}
+
+function squareName(x: number, y: number) {
+  const team = troops.value[at(x, y)]?.team
+  const names = locale.current === 'pt-BR'
+    ? { A: 'aliado', B: 'inimigo', empty: 'vazio' }
+    : { A: 'ally', B: 'enemy', empty: 'empty' }
+  return `${String.fromCharCode(65 + x)}${y + 1}, ${names[team ?? 'empty']}`
+}
+
 function onQuit() { router.push('/') }
 </script>
 
@@ -93,15 +111,19 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
-      <p class="text-xs text-ink-muted">TURN <span class="text-amber">{{ turn }}</span>/8</p>
+      <p class="text-xs text-ink-muted">{{ locale.current === 'pt-BR' ? 'TURNO' : 'TURN' }} <span class="text-amber">{{ turn }}</span>/8</p>
       <div class="grid gap-0.5 bg-void-deep p-1 border border-surface-600" :style="{ gridTemplateColumns: `repeat(${W}, 1fr)`, aspectRatio: '1' }">
         <template v-for="y in H" :key="`r-${y}`">
-          <div
+          <button
             v-for="x in W"
             :key="`c-${y}-${x}`"
             class="aspect-square border border-surface-700 grid place-items-center text-sm cursor-pointer hover:border-cyan"
             :class="selectedIdx !== null && troops[selectedIdx]?.x === x - 1 && troops[selectedIdx]?.y === y - 1 ? 'border-amber' : ''"
-            @click="moveTo(x - 1, y - 1)"
+            type="button"
+            :aria-label="squareName(x - 1, y - 1)"
+            :aria-pressed="selectedIdx !== null && at(x - 1, y - 1) === selectedIdx"
+            :disabled="status !== 'playing'"
+            @click="activate(x - 1, y - 1)"
           >
             <span
               v-if="troops.some((t) => t.x === x - 1 && t.y === y - 1 && t.team === 'A')"
@@ -111,10 +133,11 @@ function onQuit() { router.push('/') }
               v-else-if="troops.some((t) => t.x === x - 1 && t.y === y - 1 && t.team === 'B')"
               class="danger-phosphor text-shadow-neon font-bold"
             >B</span>
-          </div>
+          </button>
         </template>
       </div>
-      <p class="text-cyan text-xs">Selecione W primeiro, depois clique no destino.</p>
+      <p class="text-cyan text-xs">{{ locale.current === 'pt-BR' ? 'Escolha um aliado (W) e uma casa vizinha para mover ou atacar.' : 'Choose an ally (W), then a neighboring square to move or attack.' }}</p>
+      <GameLog v-if="log.length" :entries="log" :limit="2" class="text-xs text-ink-muted" />
       <div class="grid grid-cols-4 gap-1">
         <button
           v-for="(t, i) in troops.filter((tt) => tt.team === 'A')"
@@ -124,8 +147,8 @@ function onQuit() { router.push('/') }
           @click="select(troops.indexOf(t))"
         >W{{ i + 1 }}</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ CASTLE TAKEN ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DEFEATED ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ {{ locale.current === 'pt-BR' ? 'CASTELO TOMADO' : 'CASTLE TAKEN' }} ★</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ {{ locale.current === 'pt-BR' ? 'DERROTA' : 'DEFEATED' }} ✕</p>
     </div>
   </CrtFrame>
 </template>

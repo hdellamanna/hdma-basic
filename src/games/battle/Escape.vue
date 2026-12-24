@@ -71,7 +71,9 @@ function move(dx: number, dy: number) {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
   if (status.value !== 'playing') return
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault()
   if (e.key === 'ArrowUp' || e.key === 'w') move(0, -1)
   if (e.key === 'ArrowDown' || e.key === 's') move(0, 1)
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-1, 0)
@@ -100,7 +102,7 @@ function onQuit() { router.push('/') }
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
         <span :class="hasKey ? 'amber-phosphor' : 'text-ink-muted'">🔑 {{ hasKey ? 'KEY ✓' : '—' }}</span>
-        <span :class="turns > 22 ? 'danger-phosphor' : 'text-cyan'">TURN {{ turns }}/{{ maxTurns }}</span>
+        <span :class="turns > 22 ? 'danger-phosphor' : 'text-cyan'">{{ locale.isPt ? 'TURNO' : 'TURN' }} {{ turns }}/{{ maxTurns }}</span>
       </p>
       <div class="game-tile-map bg-void-deep p-1 border border-surface-600" :style="{ '--columns': W }">
         <template v-for="(row, y) in map" :key="`r-${y}`">
@@ -118,16 +120,16 @@ function onQuit() { router.push('/') }
           </div>
         </template>
       </div>
-      <div class="grid grid-cols-3 gap-1 sm:hidden">
+      <div class="grid grid-cols-3 gap-1">
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ESCAPED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ CAUGHT ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VOCÊ ESCAPOU ★' : '★ ESCAPED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ CAPTURADO ✕' : '✕ CAUGHT ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

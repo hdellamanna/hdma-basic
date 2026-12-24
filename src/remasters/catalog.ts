@@ -29,8 +29,8 @@ export const missions: Record<string, Mission> = {
     'Calibrate three freighters. Balance gravity and mass before ignition.',
   ),
   'intergalactic-games': consoleGame(
-    'Acerte a órbita dos satélites com correções de altitude.',
-    'Put the satellites into orbit with altitude corrections.',
+    'Acople o rebocador a três satélites em movimento. Espere a janela orbital ou altere o impulso antes da transferência.',
+    'Dock your tug with three moving satellites. Coast into the orbital window or adjust thrust before transferring.',
   ),
   'evil-alien': consoleGame(
     'Triangule o sinal alienígena em três eixos usando os ecos do radar.',
@@ -205,24 +205,24 @@ export const missions: Record<string, Mission> = {
     'Navigate the cruisers and intercept six ships with the phasers.',
   ),
   'super-breakout': table(
-    'Quebre os vitrais com a bola. Mova a raquete para controlar o ângulo de retorno.',
-    'Break the stained glass with the ball. Move the paddle to control the return angle.',
+    'Atravesse as quatro galerias de vitrais, ajuste o rebote com a raquete e apanhe os bônus.',
+    'Clear all four stained-glass galleries, steer the rebound with your paddle and catch bonuses.',
   ),
   'labirinto-3d': expedition(
     'Recolha os marcos do labirinto e fuja da patrulha do touro.',
     'Gather the maze markers and escape the bull patrol.',
   ),
   damas: table(
-    'Resolva um final de damas contra o autômato do salão.',
-    'Play a draughts endgame against the pavilion automaton.',
+    'Dispute três finais contra o autômato: salto em cadeia, corrida à coroa e duelo de damas.',
+    'Play three endgames against the automaton: a chain jump, a crown race and a king duel.',
   ),
   xadrez: table(
-    'Conduza o final de torre e rei contra o autômato.',
-    'Play the rook and king endgame against the automaton.',
+    'Resolva três finais contra o autômato: torre na coluna, promoção do peão e ataque de cavalo.',
+    'Solve three endgames against the automaton: rook file, pawn promotion and knight attack.',
   ),
   gustavus: table(
-    'Dispute os quadrados de um tabuleiro que começa parcialmente traçado.',
-    'Compete for boxes on a board with some edges already drawn.',
+    'Feche quadrados nos três traçados do salão: escada, corredores e moldura. O quarto lado conquista a casa.',
+    'Complete boxes on three boards: staircase, corridors and frame. The fourth edge claims the square.',
   ),
   'olhos-espiao': consoleGame(
     'Observe o quadro de sinais e reproduza as posições de memória.',
@@ -241,8 +241,8 @@ export const missions: Record<string, Mission> = {
     'Sort the incoming codes. Always choose the smallest remaining code.',
   ),
   'gerador-mensagens': consoleGame(
-    'Intercepte os telegramas e reverta a rotação da cifra de César.',
-    'Intercept the telegrams and reverse the Caesar cipher rotation.',
+    'Reconstrua a rota de três telegramas a partir das marcas de origem e destino dos bilhetes.',
+    'Rebuild three telegram routes from the origin and destination marks on the tickets.',
   ),
   'encontro-marcado': expedition(
     'Busque a chave e os despachos antes de encontrar o contato na estação.',
@@ -253,7 +253,7 @@ export const missions: Record<string, Mission> = {
     'Read each letter’s signal and select its correct transcription.',
   ),
   'apple-logo': table(
-    'Experimente a rosácea programável e edite seus ângulos na oficina.',
-    'Explore the programmable rosette and edit its angles in the workshop.',
+    'Crie três desenhos na oficina da tartaruga e experimente outras distâncias, repetições e ângulos.',
+    'Make three drawings in the turtle workshop and explore different distances, repetitions and angles.',
   ),
 }

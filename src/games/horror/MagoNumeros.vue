@@ -104,7 +104,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">TRIES <span :class="tries < 3 ? 'danger-phosphor' : 'text-amber'">{{ tries }}</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'TENTATIVAS' : 'TRIES' }} <span :class="tries < 3 ? 'danger-phosphor' : 'text-amber'">{{ tries }}</span></p>
       <div class="grid grid-cols-10 gap-1">
         <button
           v-for="(n, i) in numbers"
@@ -123,10 +123,10 @@ function onQuit() { router.push('/') }
         <span class="text-amber text-2xl font-display w-12 text-center">{{ d1 + d2 }}</span>
       </div>
       <button v-if="status === 'playing'" class="arcade-btn w-full" @click="nextTurn">{{ locale.current === 'pt-BR' ? 'Passar vez' : 'Pass turn' }}</button>
-      <button v-if="status === 'playing'" class="arcade-btn arcade-btn-amber w-full" @click="submit">▶ SUBMIT</button>
+      <button v-if="status === 'playing'" class="arcade-btn arcade-btn-amber w-full" @click="submit">{{ locale.isPt ? '▶ ENVIAR' : '▶ SUBMIT' }}</button>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ DERROTOU O MAGO ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ MAGO VENCEU ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ DERROTOU O MAGO ★' : '★ WIZARD DEFEATED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ MAGO VENCEU ✕' : '✕ WIZARD WINS ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

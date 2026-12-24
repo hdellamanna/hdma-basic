@@ -78,7 +78,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">GHOST DIST <span :class="ghostDist < 10 ? 'danger-phosphor' : 'text-amber'">{{ ghostDist }}</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'DIST. DO FANTASMA' : 'GHOST DIST' }} <span :class="ghostDist < 10 ? 'danger-phosphor' : 'text-amber'">{{ ghostDist }}</span></p>
       <div class="relative h-40 bg-void-deep border border-surface-600 overflow-hidden">
         <div
           v-for="(d, i) in doors"
@@ -97,8 +97,8 @@ function onQuit() { router.push('/') }
         <button class="arcade-btn" @click="flip(1)">2</button>
         <button class="arcade-btn" @click="flip(2)">3</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ESCAPED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ CAUGHT ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VOCÊ ESCAPOU ★' : '★ ESCAPED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ CAPTURADO ✕' : '✕ CAUGHT ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

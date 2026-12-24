@@ -27,10 +27,10 @@ const ui = {
   gravity: { 'pt-BR': 'GRAVIDADE:', en: 'GRAVITY:' },
   triesLeft: { 'pt-BR': 'Tentativas restantes:', en: 'Tries left:' },
   enterForce: { 'pt-BR': 'Força:', en: 'Force:' },
-  tooHigh: { 'pt-BR': 'TOO HIGH — fail-safe.', en: 'TOO HIGH — fail-safe.' },
-  tooLow: { 'pt-BR': 'TOO LOW — não levanta.', en: 'TOO LOW — won\'t lift.' },
-  youWon: { 'pt-BR': 'GOOD TAKE OFF!', en: 'GOOD TAKE OFF!' },
-  youFailed: { 'pt-BR': 'THE ALIENS GOT YOU.', en: 'THE ALIENS GOT YOU.' },
+  tooHigh: { 'pt-BR': 'Força alta demais. A proteção bloqueou a decolagem.', en: 'TOO HIGH — fail-safe.' },
+  tooLow: { 'pt-BR': 'Força insuficiente para decolar.', en: 'TOO LOW — won\'t lift.' },
+  youWon: { 'pt-BR': 'Decolagem bem-sucedida!', en: 'GOOD TAKE OFF!' },
+  youFailed: { 'pt-BR': 'Os alienígenas capturaram você.', en: 'THE ALIENS GOT YOU.' },
 }
 
 function start() {
@@ -51,7 +51,7 @@ function submit() {
   triesLeft.value = 10 - tries.value
   sfx.type()
   if (f === r.value) {
-    log.value.push(`Força ${f} → ${ui.youWon[locale.current]}`)
+    log.value.push(`${ui.enterForce[locale.current]} ${f} → ${ui.youWon[locale.current]}`)
     status.value = 'won'
     sfx.win()
   } else if (f > r.value) {
@@ -63,7 +63,7 @@ function submit() {
   }
   if (tries.value >= 10 && status.value === 'playing') {
     status.value = 'lost'
-    log.value.push(`${ui.youFailed[locale.current]} (era ${r.value})`)
+    log.value.push(`${ui.youFailed[locale.current]} (${locale.isPt ? 'era' : 'answer'} ${r.value})`)
     sfx.lose()
   }
   guess.value = ''

@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 /**
  * Lightweight 8-bit-style audio using WebAudio. No samples — only square/triangle/noise.
@@ -7,6 +7,12 @@ import { ref } from 'vue'
 let ctx: AudioContext | null = null
 let masterGain: GainNode | null = null
 const muted = ref(false)
+const muteKey = 'hdma:sound:muted'
+try { muted.value = localStorage.getItem(muteKey) === 'true' } catch { /* Private browsing. */ }
+watch(muted, value => {
+  if (masterGain) masterGain.gain.value = value ? 0 : 0.18
+  try { localStorage.setItem(muteKey, String(value)) } catch { /* Session only. */ }
+})
 
 function ensureCtx(): AudioContext | null {
   if (typeof window === 'undefined') return null
@@ -16,7 +22,7 @@ function ensureCtx(): AudioContext | null {
     try {
       ctx = new Ctor()
       masterGain = ctx.createGain()
-      masterGain.gain.value = 0.18
+      masterGain.gain.value = muted.value ? 0 : 0.18
       masterGain.connect(ctx.destination)
     } catch {
       ctx = null

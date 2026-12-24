@@ -64,7 +64,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">TRIES: <span :class="tries >= 3 ? 'danger-phosphor' : 'text-amber'">{{ tries }}/4</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'TENTATIVAS:' : 'TRIES:' }} <span :class="tries >= 3 ? 'danger-phosphor' : 'text-amber'">{{ tries }}/4</span></p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-3 h-32 text-xs space-y-0.5" />
       <form v-if="status === 'playing'" class="flex gap-1" @submit.prevent="submit">
         <input
@@ -76,7 +76,7 @@ function onQuit() { router.push('/') }
           autofocus
         />
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-2">★ DEFUSED ★</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center py-2">{{ locale.isPt ? '★ DESARMADO ★' : '★ DEFUSED ★' }}</p>
       <p v-else class="danger-phosphor text-shadow-neon font-display text-center py-2">✕ BOOM ✕</p>
     </div>
   </CrtFrame>

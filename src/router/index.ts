@@ -1,3 +1,5 @@
+import { MANUALS } from '../data/manuals'
+import { GAMES } from '../data/games'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
@@ -50,14 +52,35 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to, _from, saved) {
+  async scrollBehavior(to, from, saved) {
     if (saved) return saved
-    if (to.hash) return { el: to.hash }
+    if (to.path === from.path && to.hash === from.hash && to.fullPath !== from.fullPath)
+      return false
+    if (to.hash) {
+      // The initial navigation finishes just before the Vue root is mounted.
+      if (!from.matched.length) await new Promise((resolve) => requestAnimationFrame(resolve))
+      const el = document.getElementById(to.hash.slice(1))
+      if (el) {
+        el.focus({ preventScroll: true })
+        return { el, top: 20 }
+      }
+    }
     return { top: 0 }
   },
 })
 
 router.beforeEach(async (to) => {
+  if (to.name === 'manual' && !MANUALS.some((m) => m.id === to.params.id))
+    return { name: 'downloads' }
+  if (
+    to.name === 'play' &&
+    !GAMES.some((g) => g.id === to.params.gameId && g.manualId === to.params.manualId)
+  ) {
+    const game = GAMES.find((g) => g.id === to.params.gameId)
+    return game
+      ? { name: 'play', params: { manualId: game.manualId, gameId: game.id } }
+      : { name: 'floor', hash: '#classicos' }
+  }
   if (to.name !== 'edition') return
   const { missions } = await import('../remasters/catalog')
   if (!Object.prototype.hasOwnProperty.call(missions, String(to.params.id))) {

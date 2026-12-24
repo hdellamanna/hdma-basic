@@ -1,72 +1,60 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { MANUALS } from '../data/manuals'
+import { GAMES } from '../data/games'
 import { useLocaleStore } from '../stores/locale'
-import { useArcadeStore } from '../stores/arcade'
-import { t } from '../i18n/strings'
-import { useAudio } from '../composables/useAudio'
-import ManualCover from '../components/ManualCover.vue'
-
+import ArcadeIcon from '../components/ArcadeIcon.vue'
 const locale = useLocaleStore()
-const arcade = useArcadeStore()
-const { sfx } = useAudio()
-
-const manuals = computed(() => arcade.manuals.filter((manual) => manual.pdfPath))
+const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
+const shelf = MANUALS.filter((m) => m.pdfPath).map((m) => ({
+  ...m,
+  count: GAMES.filter((g) => g.manualId === m.id).length,
+}))
 </script>
-
 <template>
-  <section class="relative mx-auto w-full max-w-5xl px-4 py-6 sm:py-10">
-    <RouterLink
-      to="/"
-      class="arcade-btn arcade-btn-ghost text-[10px] sm:text-xs mb-4"
-      @click="sfx.select()"
-    >
-      ◀ {{ t('backToFloor', locale.current) }}
-    </RouterLink>
-
-    <h1 class="font-display text-xl sm:text-3xl phosphor text-shadow-neon mb-2">
-      ⤓ {{ t('downloadManuals', locale.current) }}
-    </h1>
-    <p class="text-sm text-ink-muted mb-6 max-w-2xl">
-      {{ locale.current === 'pt-BR'
-        ? 'Consulte os manuais que deram origem aos jogos da coleção.'
-        : 'Browse the manuals that inspired the games in the collection.' }}
+  <div class="reading-room">
+    <h1>{{ tr('Manuais originais', 'Original manuals') }}</h1>
+    <p class="lead">
+      {{
+        tr(
+          'Escolha um volume para jogar ou baixe a digitalização completa em PDF.',
+          'Pick a volume to play its games or download the full scan as a PDF.',
+        )
+      }}
     </p>
-
-    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      <article
-        v-for="m in manuals"
-        :key="m.id"
-        class="group flex gap-3 rounded border border-surface-600 bg-surface-800 p-3 hover:border-ink-muted transition"
-      >
-        <div class="crt h-32 w-24 shrink-0 ring-1 ring-surface-600">
-          <div class="crt-content absolute inset-1 flex items-center justify-center">
-            <ManualCover :manual="m" />
-          </div>
-        </div>
-        <div class="flex flex-1 flex-col">
-          <h2 class="font-display text-sm text-ink leading-tight mb-1">
-            {{ m.i18n[locale.current].title }}
-          </h2>
-          <p class="text-[10px] text-ink-muted mb-2 leading-snug">{{ m.i18n[locale.current].subtitle }}</p>
-          <div class="mt-auto flex flex-wrap items-center gap-2">
-            <span class="text-[9px] font-display tracking-widest text-ink-dim">{{ m.year }}</span>
-            <span class="text-ink-dim">·</span>
-            <span class="text-[9px] text-ink-muted truncate">{{ m.publisher }}</span>
-          </div>
-          <a
-            :href="m.pdfPath"
-            target="_blank"
-            rel="noopener"
-            download
-            class="arcade-btn arcade-btn-amber mt-2 self-start text-[9px]"
-            @click="sfx.select()"
+    <div class="book-shelf">
+      <article v-for="book in shelf" :key="book.id">
+        <RouterLink :to="'/manual/' + book.id">
+          <img
+            :src="'/images/salons/' + book.id + '.webp'"
+            width="300"
+            height="300"
+            loading="lazy"
+            alt=""
+          />
+          <span class="press-date"
+            >{{ book.year }} · {{ book.count }}
+            {{ book.count === 1 ? tr('jogo', 'game') : tr('jogos', 'games') }}</span
           >
-            ⤓ PDF
-          </a>
+          <h2>{{ book.i18n[locale.current].title }}</h2>
+        </RouterLink>
+        <div>
+          <RouterLink
+            :to="'/manual/' + book.id"
+            :aria-label="
+              tr('Ver jogos', 'See games') + ' · ' + book.i18n[locale.current].title
+            "
+            >{{ tr('Ver jogos', 'See games') }} <ArcadeIcon name="arrow"
+          /></RouterLink>
+          <a
+            :href="book.pdfPath"
+            :aria-label="
+              tr('Baixar PDF', 'Download PDF') + ' · ' + book.i18n[locale.current].title
+            "
+            download
+            ><ArcadeIcon name="download" />PDF</a
+          >
         </div>
       </article>
     </div>
-
-  </section>
+  </div>
 </template>

@@ -107,25 +107,25 @@ function onQuit() { router.push('/') }
     <div v-else class="font-mono space-y-2">
       <div class="grid grid-cols-3 gap-2 text-xs">
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">FLOOR</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'ANDAR' : 'FLOOR' }}</div>
           <div class="cyan-phosphor">{{ floor }}/6</div>
         </div>
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">TIME</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'HORA' : 'TIME' }}</div>
           <div :class="time >= 23 * 60 ? 'danger-phosphor' : 'amber-phosphor'">{{ Math.floor(time / 60) % 24 }}:{{ String(time % 60).padStart(2, '0') }}</div>
         </div>
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">PULSE</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'PULSO' : 'PULSE' }}</div>
           <div :class="pulse > 100 ? 'danger-phosphor' : 'text-amber'">{{ pulse }}</div>
         </div>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <div v-if="status === 'playing'" class="grid grid-cols-2 gap-1">
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="retreat">R Retreat</button>
+        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="retreat">{{ locale.isPt ? 'R Recuar' : 'R Retreat' }}</button>
         <button class="arcade-btn arcade-btn-amber" @click="go">G Go</button>
       </div>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ TREASURE ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ DOOMED ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ TESOURO ★' : '★ TREASURE ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FIM DE JOGO ✕' : '✕ DOOMED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>
