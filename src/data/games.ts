@@ -1062,17 +1062,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Sessão Espírita',
-        shortDesc: 'Faça contato com o além. Identifique o espírito em 7 perguntas.',
-        objective: 'Identificar o espírito.',
+        shortDesc: 'Decifre a mensagem da estrela ou descubra o espírito.',
+        objective: 'Reconstituir uma palavra ou identificar um espírito em sete tentativas.',
         instructions:
-          'O espírito responde sim/não. Faça perguntas estratégicas para descobrir quem é.',
+          'Avance letra por letra, memorize a sequência e digite a palavra. Você pode rever a mensagem uma vez. Na investigação, pergunte sobre as pistas e reserve uma tentativa para o nome.',
       },
       en: {
         title: 'Séance',
-        shortDesc: 'Make contact with the beyond. Identify the spirit in 7 questions.',
-        objective: 'Identify the spirit.',
+        shortDesc: 'Decode a message from the star or identify a spirit.',
+        objective: 'Rebuild the word or identify a spirit in seven attempts.',
         instructions:
-          'The spirit answers yes/no. Ask strategic questions to find out who it is.',
+          'Step through the letters, remember the sequence and type the word. You can replay it once. In the investigation, ask about the clues and save one attempt for the name.',
       },
     },
   },
