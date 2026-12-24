@@ -55,7 +55,7 @@ function onQuit() { router.push('/') }
       <p class="text-ink-muted text-sm">
         {{ locale.current === 'pt-BR' ? 'Memorize uma sequência de letras.' : 'Memorize a letter sequence.' }}
       </p>
-      <p class="text-cyan text-xs">DIFICULDADE: <span class="amber-phosphor text-shadow-neon font-display">{{ difficulty }}</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'DIFICULDADE:' : 'DIFFICULTY:' }} <span class="amber-phosphor text-shadow-neon font-display">{{ difficulty }}</span></p>
       <div class="flex items-center justify-center gap-2">
         <button class="arcade-btn-ghost border border-surface-600 px-3" @click="difficulty = Math.max(4, difficulty - 1)">-</button>
         <span class="text-2xl text-amber font-display w-12 text-center">{{ difficulty }}</span>
@@ -77,12 +77,12 @@ function onQuit() { router.push('/') }
         autofocus
       />
       <div>
-        <button class="arcade-btn arcade-btn-amber" @click="submit">▶ SEND</button>
+        <button class="arcade-btn arcade-btn-amber" @click="submit">{{ locale.isPt ? '▶ ENVIAR' : '▶ SEND' }}</button>
       </div>
     </div>
     <div v-else class="text-center py-8">
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-lg">★ MESSAGE CORRECT ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-lg">✕ WRONG ({{ message }}) ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-lg">{{ locale.isPt ? '★ MENSAGEM CORRETA ★' : '★ MESSAGE CORRECT ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-lg">{{ locale.isPt ? '✕ RESPOSTA ERRADA (' : '✕ WRONG (' }}{{ message }}) ✕</p>
     </div>
   </CrtFrame>
 </template>

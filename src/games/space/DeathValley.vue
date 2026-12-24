@@ -84,19 +84,19 @@ function onQuit() { router.push('/') }
     <div v-else class="font-mono space-y-2">
       <div class="grid grid-cols-3 gap-2 text-xs">
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">WATER</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'ÁGUA' : 'WATER' }}</div>
           <div :class="water < 2 ? 'danger-phosphor' : 'cyan-phosphor'">💧{{ water }}</div>
         </div>
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">FOOD</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'COMIDA' : 'FOOD' }}</div>
           <div :class="food < 2 ? 'danger-phosphor' : 'amber-phosphor'">🌵{{ food }}</div>
         </div>
         <div class="border border-surface-600 bg-surface-800 p-2 text-center">
-          <div class="text-ink-dim text-[9px]">ENERGY</div>
+          <div class="text-ink-dim text-[9px]">{{ locale.isPt ? 'ENERGIA' : 'ENERGY' }}</div>
           <div :class="energy < 2 ? 'danger-phosphor' : 'phosphor'">⚡{{ energy }}</div>
         </div>
       </div>
-      <p class="text-ink-muted text-xs">TURN <span class="text-amber">{{ turn }}</span>/10</p>
+      <p class="text-ink-muted text-xs">{{ locale.isPt ? 'TURNO' : 'TURN' }} <span class="text-amber">{{ turn }}</span>/10</p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <div v-if="status === 'playing'" class="grid gap-1 sm:grid-cols-2">
         <button
@@ -106,8 +106,8 @@ function onQuit() { router.push('/') }
           @click="act(a.id)"
         >{{ a.label[locale.current] }}</button>
       </div>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ SURVIVED ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ FAILED ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ SOBREVIVEU ★' : '★ SURVIVED ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FALHOU ✕' : '✕ FAILED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

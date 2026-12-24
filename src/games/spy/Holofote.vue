@@ -90,7 +90,9 @@ function move(d: number) {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
   if (status.value !== 'playing') return
+  if (['ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault()
   if (e.key === 'n' || e.key === 'N' || e.key === 'ArrowLeft') move(-1)
   if (e.key === 'm' || e.key === 'M' || e.key === 'ArrowRight') move(1)
 }
@@ -116,7 +118,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
-      <p class="text-xs text-cyan">MISSÕES <span class="text-amber">{{ missions }}</span>/8 · <span :class="lightOn ? 'danger-phosphor' : 'text-ink-dim'">LUZ {{ lightOn ? 'ON' : 'OFF' }}</span></p>
+      <p class="text-xs text-cyan">{{ locale.isPt ? 'MISSÕES' : 'MISSIONS' }} <span class="text-amber">{{ missions }}</span>/8 · <span :class="lightOn ? 'danger-phosphor' : 'text-ink-dim'">{{ locale.isPt ? 'LUZ' : 'LIGHT' }} {{ lightOn ? 'ON' : 'OFF' }}</span></p>
       <div class="relative bg-void-deep border border-surface-600 overflow-hidden" :style="{ aspectRatio: '20/14', maxWidth: '400px' }">
         <div class="absolute inset-0">
           <div
@@ -137,12 +139,12 @@ function onQuit() { router.push('/') }
           :style="{ left: `${(playerX / W) * 100 + (100 / W) / 2}%`, transform: 'translateX(-50%)' }"
         >☻</div>
       </div>
-      <div class="grid grid-cols-2 gap-1 sm:hidden">
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1)">N ◀</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1)">▶ M</button>
+      <div class="grid grid-cols-2 gap-1">
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1)">N ◀</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1)">▶ M</button>
       </div>
       <GameLog :entries="log" :limit="3" class="border border-surface-600 bg-surface-800 p-2 h-12 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ AGENTE MESTRE ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ AGENTE MESTRE ★' : '★ MASTER AGENT ★' }}</p>
     </div>
   </CrtFrame>
 </template>

@@ -70,8 +70,8 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-lg">TARGET <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ target }}</span></p>
-      <p class="text-xs text-ink-muted">DROPS: <span class="text-amber">{{ drops.length }}</span>/5</p>
+      <p class="text-cyan text-lg">{{ locale.isPt ? 'ALVO' : 'TARGET' }} <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ target }}</span></p>
+      <p class="text-xs text-ink-muted">{{ locale.isPt ? 'QUEDAS:' : 'DROPS:' }} <span class="text-amber">{{ drops.length }}</span>/5</p>
       <div class="grid grid-cols-4 gap-1 h-40 bg-void-deep border border-surface-600 p-2">
         <div v-for="(_, col) in 4" :key="col" class="flex flex-col items-center justify-end gap-1">
           <span v-for="(d, i) in drops.filter((dd) => dd.col === col + 1)" :key="i" class="text-2xl">💀</span>
@@ -83,8 +83,8 @@ function onQuit() { router.push('/') }
         </div>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ EXACTLY ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ CURSE ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ NA MOSCA ★' : '★ EXACTLY ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ MALDIÇÃO ✕' : '✕ CURSE ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

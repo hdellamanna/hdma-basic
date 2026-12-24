@@ -100,11 +100,11 @@ function onQuit() { router.push('/') }
       <p class="text-ink-muted text-sm mb-2">
         {{ locale.current === 'pt-BR' ? 'Interrogue suspeitos (nome). Acuse: "FACA SILVA" = arma suspeito.' : 'Interrogate (name). Accuse: "KNIFE SMITH" = weapon suspect.' }}
       </p>
-      <p class="text-cyan text-xs mb-4">Suspeitos: {{ SUSPECTS.map((s) => s.name).join(', ') }}</p>
+      <p class="text-cyan text-xs mb-4">{{ locale.isPt ? 'Suspeitos:' : 'Suspects:' }} {{ SUSPECTS.map((s) => s.name).join(', ') }}</p>
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">TENTATIVAS <span :class="tries > 6 ? 'danger-phosphor' : 'text-amber'">{{ tries }}</span></p>
+      <p class="text-cyan text-xs">{{ locale.isPt ? 'TENTATIVAS' : 'TRIES' }} <span :class="tries > 6 ? 'danger-phosphor' : 'text-amber'">{{ tries }}</span></p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <div class="grid grid-cols-2 gap-1">
         <button
@@ -123,8 +123,8 @@ function onQuit() { router.push('/') }
         />
         <button class="arcade-btn arcade-btn-magenta">⚖</button>
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ CASO RESOLVIDO ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ FALHOU ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ CASO RESOLVIDO ★' : '★ CASE SOLVED ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ FALHOU ✕' : '✕ FAILED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

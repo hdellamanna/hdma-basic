@@ -86,24 +86,24 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="font-mono space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">MISSILES <span class="text-amber">{{ missiles }}</span></span>
-        <span class="text-amber">HITS <span class="text-amber">{{ hits }}</span>/3</span>
+        <span class="text-cyan">{{ locale.isPt ? 'MÍSSEIS' : 'MISSILES' }} <span class="text-amber">{{ missiles }}</span></span>
+        <span class="text-amber">{{ locale.isPt ? 'ACERTOS' : 'HITS' }} <span class="text-amber">{{ hits }}</span>/3</span>
       </p>
       <p v-if="status === 'playing'" class="text-xs text-cyan">{{ locale.current === 'pt-BR' ? 'Alvo' : 'Target' }}: {{ targetAngle }}° · {{ targetDist }} m</p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-24 text-xs space-y-0.5" />
       <form v-if="status === 'playing'" class="space-y-1" @submit.prevent="fire">
         <div class="flex items-center gap-2">
-          <span class="text-cyan text-xs w-20">DIR:</span>
+          <span class="text-cyan text-xs w-20">{{ locale.isPt ? 'DIREÇÃO:' : 'DIR:' }}</span>
           <input v-model="dir" :aria-label="locale.isPt ? 'DIR · Direção de tiro em graus' : 'DIR · Firing direction in degrees'" type="number" min="-90" max="90" class="flex-1 bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green" />
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-cyan text-xs w-20">ELEV:</span>
+          <span class="text-cyan text-xs w-20">{{ locale.isPt ? 'ELEVAÇÃO:' : 'ELEV:' }}</span>
           <input v-model="elev" :aria-label="locale.isPt ? 'ELEV · Elevação em graus' : 'ELEV · Elevation in degrees'" type="number" min="0" max="90" class="flex-1 bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green" />
         </div>
-        <button class="arcade-btn arcade-btn-magenta w-full">🔥 FIRE</button>
+        <button class="arcade-btn arcade-btn-magenta w-full">{{ locale.isPt ? '🔥 ATIRAR' : '🔥 FIRE' }}</button>
       </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ FORTRESS DESTROYED ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ OUT OF MISSILES ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ FORTALEZA DESTRUÍDA ★' : '★ FORTRESS DESTROYED ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ SEM MÍSSEIS ✕' : '✕ OUT OF MISSILES ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

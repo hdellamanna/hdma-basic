@@ -62,7 +62,7 @@ function loop() {
     if (Math.abs(i.x - witch.value.x) < 1 && Math.abs(i.y - witch.value.y) < 1) {
       if (i.isSnatcher) {
         brooms.value--
-        log.value.push(`✕ SNATCHER! brooms ${brooms.value}`)
+        log.value.push(`✕ ${locale.isPt ? 'Ladrão de vassouras! Restam' : 'Broom thief! Remaining'}: ${brooms.value}`)
         sfx.lose()
         if (brooms.value <= 0) {
           status.value = 'lost'
@@ -93,7 +93,9 @@ function move(dx: number, dy: number) {
 }
 
 function onKey(e: KeyboardEvent) {
+  if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
   if (status.value !== 'playing') return
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) e.preventDefault()
   if (e.key === 'ArrowUp' || e.key === 'w') move(0, -1)
   if (e.key === 'ArrowDown' || e.key === 's') move(0, 1)
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-1, 0)
@@ -119,14 +121,14 @@ function onQuit() { router.push('/') }
   >
     <div v-if="status === 'intro'" class="text-center py-6">
       <p class="text-ink-muted text-sm mb-4">
-        {{ locale.current === 'pt-BR' ? 'Colete 4 ingredientes para a Superwitch. Cuidado com o Snatcher!' : 'Collect 4 ingredients for Superwitch. Beware the Snatcher!' }}
+        {{ locale.current === 'pt-BR' ? 'Colete quatro ingredientes para a poção e evite o ladrão de vassouras.' : 'Collect 4 ingredients for Superwitch. Beware the Snatcher!' }}
       </p>
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">COLLECTED <span class="text-amber">{{ collected.length }}</span>/4</span>
-        <span :class="brooms <= 1 ? 'danger-phosphor' : 'text-amber'">BROOMS {{ brooms }}</span>
+        <span class="text-cyan">{{ locale.isPt ? 'COLETADOS' : 'COLLECTED' }} <span class="text-amber">{{ collected.length }}</span>/4</span>
+        <span :class="brooms <= 1 ? 'danger-phosphor' : 'text-amber'">{{ locale.isPt ? 'VASSOURAS' : 'BROOMS' }} {{ brooms }}</span>
       </p>
       <div class="relative bg-void-deep border border-surface-600 overflow-hidden" style="aspect-ratio: 10/5; max-width: 400px;">
         <div
@@ -142,16 +144,16 @@ function onQuit() { router.push('/') }
         >★</div>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-24 text-xs space-y-0.5" />
-      <div class="grid grid-cols-3 gap-1 sm:hidden">
+      <div class="grid grid-cols-3 gap-1">
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, -1)">↑</button>
         <div></div>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
-        <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(-1, 0)">←</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(0, 1)">↓</button>
+        <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" @click="move(1, 0)">→</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ POTION DONE ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ NO BROOM ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ POÇÃO PRONTA ★' : '★ POTION DONE ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ SEM VASSOURA ✕' : '✕ NO BROOM ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

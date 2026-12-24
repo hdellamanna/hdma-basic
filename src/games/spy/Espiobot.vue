@@ -118,8 +118,8 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">SCORE <span class="text-amber">{{ score }}</span></span>
-        <span class="text-ink-muted">LEN <span class="text-amber">{{ L }}</span></span>
+        <span class="text-cyan">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="text-amber">{{ score }}</span></span>
+        <span class="text-ink-muted">{{ locale.isPt ? 'TAMANHO' : 'LEN' }} <span class="text-amber">{{ L }}</span></span>
         <span class="text-ink-muted">REC <span class="text-amber">{{ highScore }}</span></span>
       </p>
       <div v-if="phase === 'show'" class="border border-surface-600 bg-surface-800 p-6 text-center amber-phosphor text-shadow-neon font-display text-3xl">
@@ -136,7 +136,7 @@ function onQuit() { router.push('/') }
         <button class="arcade-btn text-[10px] py-2" @click="submitChar('D')">D / ▶</button>
       </div>
       <GameLog :entries="log" :limit="4" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ESPIÃO SUPREMO ★</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ ESPIÃO SUPREMO ★' : '★ MASTER SPY ★' }}</p>
     </div>
   </CrtFrame>
 </template>

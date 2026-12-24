@@ -1,7 +1,7 @@
 import type { GameManifest } from '../types'
 
 /**
- * All 59 games reconstructed from the 8 Usborne / Editora Lutícia manuals
+ * 58 games adapted from eight Usborne / Editora Lutícia manuals
  * + Apple Logo (turtle graphics interpreter).
  * Each game ships a bilingual title, description, objective and instructions.
  * The actual game logic lives in src/games/<Id>.vue
@@ -20,16 +20,16 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Haunted House',
-        shortDesc: 'Aventura em texto · 26 salas, 11 objetos, 7 puzzles, dois finais.',
-        objective: 'Encontrar os 7 tesouros e sair vivo da casa mal-assombrada.',
+        shortDesc: 'Explore 26 salas de uma mansão mal-assombrada em uma aventura de texto.',
+        objective: 'Encontre a bolsa, as moedas e o anel. Leve os três tesouros até a porta dos fundos.',
         instructions:
-          'Digite comandos com até duas palavras. Comandos: IR [direção], PEGAR [objeto], LARGAR, EXAMINAR, INVENTARIO, SCORE/PONTOS, AJUDA, SAIR. Direções: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO (ou N, S, L, O, C, B).',
+          'Digite comandos com até duas palavras. Comandos: IR [direção], PEGAR [objeto], LARGAR, EXAMINAR, INVENTÁRIO, PONTOS, AJUDA, SAIR. Direções: NORTE, SUL, LESTE, OESTE, CIMA, BAIXO (ou N, S, L, O, C, B).',
         controlsHint: 'Digite um comando e pressione Enter.',
       },
       en: {
         title: 'Haunted House',
-        shortDesc: 'Text adventure · 26 rooms, 11 objects, 7 puzzles, two endings.',
-        objective: 'Find the 7 treasures and escape the haunted house alive.',
+        shortDesc: 'Explore 26 rooms in a haunted mansion through text commands.',
+        objective: 'Find the bag, coins and ring. Carry all three treasures to the back door.',
         instructions:
           'Type up to two-word commands. Verbs: GO [dir], GET, DROP, EXAMINE, INVENTORY, SCORE, HELP, QUIT. Directions: NORTH, SOUTH, EAST, WEST, UP, DOWN (or N, S, E, W, U, D).',
         controlsHint: 'Type a command and press Enter.',
@@ -37,7 +37,7 @@ export const GAMES: GameManifest[] = [
     },
   },
 
-  // =================== SPACE 1982 (14) ===================
+  // =================== SPACE 1982 (13) ===================
   {
     id: 'starship-takeoff',
     manualId: 'space-1982',
@@ -49,19 +49,19 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Starship Takeoff',
-        shortDesc: 'Você é o capitão. A nave alienígena tem que decolar antes dos aliens te capturarem.',
+        shortDesc: 'Faça a nave decolar antes que os alienígenas capturem a tripulação.',
         objective: 'Acertar a força de decolagem (G × W) em até 10 tentativas.',
         instructions:
-          'O computador informa a gravidade. Você precisa adivinhar a força de decolagem. Se for baixa demais, a nave não levanta. Se for alta demais, o fail-safe impede a queima.',
-        controlsHint: 'Digite o número e pressione ENTER',
+          'Use a gravidade informada e ajuste sua estimativa de força conforme os avisos de potência insuficiente ou excessiva.',
+        controlsHint: 'Digite o número e pressione Enter.',
       },
       en: {
         title: 'Starship Takeoff',
-        shortDesc: 'You are the captain. The alien ship must take off before the aliens capture you.',
+        shortDesc: 'Launch the ship before the aliens capture the crew.',
         objective: 'Guess the takeoff thrust (G × W) within 10 tries.',
         instructions:
-          'The computer tells you the gravity. You must guess the thrust. Too low and the ship won\'t lift. Too high and the fail-safe stops the burn.',
-        controlsHint: 'Type the number and press ENTER',
+          'Use the gravity reading and adjust your thrust estimate after each low or high reading.',
+        controlsHint: 'Type the number and press Enter.',
       },
     },
   },
@@ -79,14 +79,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Você é o engenheiro-chefe da NCTV. Coloque o satélite na órbita certa.',
         objective: 'Acertar o ângulo (±2°) e a velocidade (±100) em 8 tentativas.',
         instructions:
-          'Cada turno, entre com o ângulo (0–70°) e a velocidade (0–40000). O computador calcula a margem de erro em ambos.',
+          'Informe o ângulo de 0 a 90° e a velocidade de 0 a 40.000. A diferença exibida após o lançamento ajuda a corrigir a próxima tentativa.',
       },
       en: {
         title: 'Intergalactic Games',
         shortDesc: 'You\'re the lead engineer at NCTV. Put the satellite in the right orbit.',
         objective: 'Match the angle (±2°) and speed (±100) within 8 tries.',
         instructions:
-          'Each turn, enter the angle (0–70°) and speed (0–40000). The computer calculates the margin of error for both.',
+          'Enter an angle from 0 to 90° and a speed from 0 to 40,000. Use the errors shown after each launch to adjust your next attempt.',
       },
     },
   },
@@ -101,14 +101,14 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Elron, o Alien Mal',
-        shortDesc: 'Elron está em um grid 3D. Você tem 4 bombas. Mate-o antes que ele te capture.',
+        shortDesc: 'Localize a nave invisível de Elron em uma grade tridimensional antes de gastar suas quatro bombas.',
         objective: 'Acertar X, Y e D antes das 4 bombas acabarem.',
         instructions:
           'Cada turno informe 3 coordenadas (X, Y, D) entre 0–9. O computador indica se Elron está ao norte/sul/leste/oeste, longe demais ou perto demais.',
       },
       en: {
         title: 'Evil Alien Elron',
-        shortDesc: 'Elron is hidden in a 3D grid. You have 4 bombs. Kill him before he captures you.',
+        shortDesc: 'Locate Elron’s invisible ship on a three-dimensional grid before you use all four bombs.',
         objective: 'Match X, Y and D before your 4 bombs run out.',
         instructions:
           'Each turn enter 3 coordinates (X, Y, D) between 0–9. The computer tells you if Elron is north/south/east/west, too far or not far enough.',
@@ -126,17 +126,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Mate os Bug Eyes',
-        shortDesc: 'Reflexo rápido. Os olhos dos bugs piscam em 4 posições. Aperte a tecla certa antes deles sumirem.',
-        objective: 'Estourar 10 olhos de bug.',
+        shortDesc: 'Olhos surgem por instantes em quatro cantos da tela.',
+        objective: 'Marque o máximo de pontos em dez rodadas. Acertos rápidos valem mais.',
         instructions:
-          'Os olhos aparecem em 4 cantos. Pressione 1, 2, 3 ou 4 conforme o quadrante. Janela de reação: aleatória.',
+          'Toque no quadrante onde os olhos aparecem ou pressione a tecla correspondente, de 1 a 4, antes que eles sumam.',
       },
       en: {
         title: 'Beat the Bug Eyes',
-        shortDesc: 'Quick reflexes. Bug eyes flash in 4 spots. Press the right key before they vanish.',
-        objective: 'Blast 10 bug eyes.',
+        shortDesc: 'Pairs of eyes briefly appear in the four corners of the screen.',
+        objective: 'Score as many points as possible in ten rounds. Faster hits earn more points.',
         instructions:
-          'Eyes appear in 4 quadrants. Press 1, 2, 3 or 4 to match. Reaction window is random.',
+          'Tap the quadrant where the eyes appear or press its number, 1 to 4, before they disappear.',
       },
     },
   },
@@ -151,14 +151,14 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Moonlander',
-        shortDesc: 'Pouse a nave lunar sem destruir. Gerenciamento de combustível e empuxo.',
+        shortDesc: 'Controle o combustível e a potência do motor para pousar na Lua.',
         objective: 'Tocar o solo a no máximo 5 m/s.',
         instructions:
           'Inicie a descida e acompanhe a altitude, a velocidade e o combustível. Use os níveis de empuxo 1, 2 e 3 para frear. Use OFF para desligar o motor.',
       },
       en: {
         title: 'Moonlander',
-        shortDesc: 'Land the lunar module without crashing. Manage fuel and thrust.',
+        shortDesc: 'Manage fuel and thrust to land on the Moon.',
         objective: 'Touch down at no more than 5 m/s.',
         instructions:
           'Start the descent and watch your altitude, speed and fuel. Select thrust levels 1, 2 or 3 to slow down. Select OFF to cut the engine.',
@@ -171,7 +171,7 @@ export const GAMES: GameManifest[] = [
     year: 1982,
     difficulty: 3,
     genre: 'arcade',
-    controls: 'typing',
+    controls: 'arrows',
     avgDurationSec: 90,
     i18n: {
       'pt-BR': {
@@ -179,14 +179,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Ataque os monstros antes que te destruam.',
         objective: 'Sobreviver a 3 ondas de monstros.',
         instructions:
-          'A cada turno, você pode atirar (T) ou manobrar (W/A/S/D). Cada monstro tem padrão diferente.',
+          'Use as setas para a esquerda e a direita para mover a nave. Pressione Espaço para disparar. Os controles na tela fazem as mesmas ações.',
       },
       en: {
         title: 'Monsters of Galacticon',
         shortDesc: 'Attack the monsters before they destroy you.',
         objective: 'Survive 3 waves of monsters.',
         instructions:
-          'Each turn you can shoot (T) or maneuver (W/A/S/D). Each monster has its own pattern.',
+          'Move the ship with the left and right arrows and fire with Space. You can also use the on-screen controls.',
       },
     },
   },
@@ -201,17 +201,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Snipers Alienígenas',
-        shortDesc: 'Os aliens estão escondidos. Mire rápido.',
+        shortDesc: 'Os alvos desaparecem rapidamente. Mire antes que eles sumam.',
         objective: 'Acertar 15 alvos em 60 segundos.',
         instructions:
-          'Alvos aparecem aleatoriamente na tela. Clique para atirar. Cada acerto vale 10 pontos, cada erro -1.',
+          'Clique ou toque nos alvos assim que aparecerem. Cada acerto vale dez pontos.',
       },
       en: {
         title: 'Alien Snipers',
-        shortDesc: 'The aliens are hidden. Take the shot fast.',
+        shortDesc: 'Targets disappear quickly. Take aim before they vanish.',
         objective: 'Hit 15 targets in 60 seconds.',
         instructions:
-          'Targets pop up randomly. Click to shoot. Each hit is 10 points, each miss is -1.',
+          'Click or tap targets as they appear. Each hit earns ten points.',
       },
     },
   },
@@ -226,17 +226,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Cinturão de Asteroides',
-        shortDesc: 'Desvie dos asteroides. A nave responde devagar — antecipe.',
+        shortDesc: 'Abra caminho entre asteroides que cruzam a tela.',
         objective: 'Sobreviver 60 segundos no cinturão.',
         instructions:
-          'Setas movem a nave. O cenário rola para baixo. Asteroides grandes valem mais pontos mas custam mais tempo.',
+          'Mova a nave para os lados com as setas ou os botões. Cada asteroide que passar rende pontos. Uma colisão custa uma vida.',
       },
       en: {
         title: 'Asteroid Belt',
-        shortDesc: 'Dodge the asteroids. The ship responds slowly — anticipate.',
+        shortDesc: 'Steer through a stream of falling asteroids.',
         objective: 'Survive 60 seconds in the belt.',
         instructions:
-          'Arrow keys move the ship. The scene scrolls down. Big asteroids are worth more but cost more time.',
+          'Steer left and right with the arrows or buttons. Each asteroid you dodge earns points. A collision costs one life.',
       },
     },
   },
@@ -271,22 +271,22 @@ export const GAMES: GameManifest[] = [
     year: 1982,
     difficulty: 3,
     genre: 'arcade',
-    controls: 'arrows',
+    controls: 'click',
     avgDurationSec: 90,
     i18n: {
       'pt-BR': {
         title: 'Vale da Morte',
-        shortDesc: 'Sobreviva no deserto. Sem água, sem armas.',
+        shortDesc: 'Atravesse o deserto equilibrando água, comida e energia.',
         objective: 'Atravessar o vale em 10 rodadas.',
         instructions:
-          'Cada turno escolha entre 3 ações. Recursos são limitados.',
+          'A cada turno, escolha andar, descansar, caçar ou procurar água. A travessia termina se qualquer recurso chegar a zero.',
       },
       en: {
         title: 'Death Valley',
-        shortDesc: 'Survive the desert. No water, no weapons.',
+        shortDesc: 'Cross the desert while balancing water, food and energy.',
         objective: 'Cross the valley in 10 rounds.',
         instructions:
-          'Each turn pick one of 3 actions. Resources are scarce.',
+          'Each turn, walk, rest, hunt or search for water. Running out of any resource ends the journey.',
       },
     },
   },
@@ -301,17 +301,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Minas Espaciais',
-        shortDesc: 'Desarme minas no campo minado. Cada segundo conta.',
-        objective: 'Desarmar 10 minas antes do tempo acabar.',
+        shortDesc: 'Avance pelo campo minado e desarme as minas a partir de casas vizinhas.',
+        objective: 'Desarme as dez minas sem pisar em uma mina ativa.',
         instructions:
-          'Use as setas para mover e ESPAÇO para desarmar a mina na sua posição.',
+          'Mova-se pelas setas ou pelos botões. Fique ao lado de uma mina, na horizontal ou na vertical, e pressione Espaço ou Desarmar.',
       },
       en: {
         title: 'Space Mines',
-        shortDesc: 'Defuse mines in the field. Every second counts.',
-        objective: 'Defuse 10 mines before time runs out.',
+        shortDesc: 'Move through a minefield and defuse mines from neighboring squares.',
+        objective: 'Defuse all ten mines without stepping on a live one.',
         instructions:
-          'Arrow keys to move, SPACE to defuse the mine at your position.',
+          'Move with the arrows or the on-screen buttons. Stand next to a mine horizontally or vertically and press Space or Defuse.',
       },
     },
   },
@@ -327,14 +327,14 @@ export const GAMES: GameManifest[] = [
       'pt-BR': {
         title: 'Resgate Espacial',
         shortDesc: 'Encontre e resgate os astronautas perdidos.',
-        objective: 'Resgatar todos os 5 astronautas.',
+        objective: 'Resgate os cinco astronautas em até 30 movimentos.',
         instructions:
           'Cada astronauta aparece em coordenada aleatória. Use as setas para pilotar até ele.',
       },
       en: {
         title: 'Space Rescue',
         shortDesc: 'Find and rescue the stranded astronauts.',
-        objective: 'Rescue all 5 astronauts.',
+        objective: 'Rescue all five astronauts within 30 moves.',
         instructions:
           'Each astronaut appears at a random coordinate. Use arrow keys to fly to them.',
       },
@@ -351,15 +351,15 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Touchdown',
-        shortDesc: 'Versão do Moonlander expandida, com múltiplas variantes para diferentes micros.',
-        objective: 'Pousar com sucesso em 5 altitudes diferentes.',
+        shortDesc: 'Faça cinco pousos com condições diferentes de altitude, gravidade e vento.',
+        objective: 'Complete os cinco pousos perto do alvo, com velocidade vertical de até 5.',
         instructions:
           'Cada rodada tem gravidade e vento diferentes. Gerencie velocidade vertical e horizontal.',
       },
       en: {
         title: 'Touchdown',
-        shortDesc: 'Expanded Moonlander with multiple variants for different micros.',
-        objective: 'Land successfully at 5 different altitudes.',
+        shortDesc: 'Land five times under different altitude, gravity and wind conditions.',
+        objective: 'Complete five landings near the target at a vertical speed of 5 or less.',
         instructions:
           'Each round has different gravity and wind. Manage vertical and horizontal speed.',
       },
@@ -373,23 +373,23 @@ export const GAMES: GameManifest[] = [
     year: 1983,
     difficulty: 4,
     genre: 'fantasy',
-    controls: 'typing',
+    controls: 'click',
     avgDurationSec: 900,
     isTextHeavy: true,
     i18n: {
       'pt-BR': {
         title: 'Dungeon of Doom',
-        shortDesc: 'RPG procedural completo. Gere seu herói, explore a masmorra, derrote Klimm.',
+        shortDesc: 'Crie um personagem, equipe-se e explore a masmorra em busca do Ídolo Mágico.',
         objective: 'Recuperar o Ídolo Mágico do feiticeiro Klimm.',
         instructions:
-          'Crie seu personagem (4 atributos aleatórios). Explore masmorras geradas proceduralmente. Compre itens na Trading Post. Comandos: IR, LUTAR, FUGIR, PEGAR, USAR, INVENTARIO.',
+          'Dê um nome ao herói, sorteie seus atributos e compre equipamento. Use os botões de direção para explorar. Procure tesouros nos aposentos e lute ou fuja quando encontrar um monstro.',
       },
       en: {
         title: 'Dungeon of Doom',
-        shortDesc: 'Full procedural RPG. Generate your hero, explore the dungeon, defeat Klimm.',
+        shortDesc: 'Create and equip a character, then explore the dungeon in search of the Magic Idol.',
         objective: 'Recover the Magic Idol from the sorcerer Klimm.',
         instructions:
-          'Create your character (4 random stats). Explore procedurally generated dungeons. Buy items at the Trading Post. Commands: GO, FIGHT, FLEE, GET, USE, INVENTORY.',
+          'Name your hero, roll attributes and buy equipment. Use the direction buttons to explore. Search rooms for treasure and fight or flee when you meet a monster.',
       },
     },
   },
@@ -459,14 +459,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Dê 10 passos, vire e atire antes do seu oponente.',
         objective: 'Sacar a arma antes do adversário.',
         instructions:
-          'Espere a mensagem "HE DRAWS". Aperte qualquer tecla assim que aparecer. Cedo demais é trapaça.',
+          'Espere o sinal de que o adversário sacou. Pressione Espaço ou toque no botão de tiro. Atirar durante a contagem encerra a partida.',
       },
       en: {
         title: 'Shootout',
         shortDesc: 'Take 10 paces, turn and shoot before your opponent.',
         objective: 'Draw your gun first.',
         instructions:
-          'Wait for "HE DRAWS". Press any key as soon as it appears. Too early is cheating.',
+          'Wait for the signal that your opponent has drawn. Press Space or tap the fire button. Firing during the count ends the game.',
       },
     },
   },
@@ -501,7 +501,7 @@ export const GAMES: GameManifest[] = [
     year: 1982,
     difficulty: 3,
     genre: 'strategy',
-    controls: 'typing',
+    controls: 'click',
     avgDurationSec: 120,
     i18n: {
       'pt-BR': {
@@ -509,14 +509,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Tome a fortaleza do traidor. Posicione suas tropas.',
         objective: 'Tomar o castelo em 8 turnos.',
         instructions:
-          'Cada turno mova uma tropa ou ataque. O castelo tem 4 alas.',
+          'Selecione uma tropa W e depois uma casa vizinha na horizontal ou vertical. Se houver um inimigo B no destino, a tropa ataca. Elimine os quatro inimigos antes do fim do oitavo turno.',
       },
       en: {
         title: 'Battle at Traitor\'s Castle',
         shortDesc: 'Take the traitor\'s fortress. Position your troops.',
         objective: 'Take the castle in 8 turns.',
         instructions:
-          'Each turn move one troop or attack. The castle has 4 wings.',
+          'Select a W troop and an adjacent square horizontally or vertically. If a B enemy occupies it, the troop attacks. Eliminate all four enemies by the end of turn eight.',
       },
     },
   },
@@ -532,14 +532,14 @@ export const GAMES: GameManifest[] = [
       'pt-BR': {
         title: 'Invasores Robôs',
         shortDesc: 'Defenda a Terra. Atire nos invasores antes de ser atingido.',
-        objective: 'Eliminar 30 invasores.',
+        objective: 'Elimine a formação de 32 invasores antes que ela chegue à base ou você perca todas as vidas.',
         instructions:
           'Setas movem a nave. ESPAÇO atira. Invasores descem em formação.',
       },
       en: {
         title: 'Robot Invaders',
         shortDesc: 'Defend Earth. Shoot the invaders before being hit.',
-        objective: 'Eliminate 30 invaders.',
+        objective: 'Clear the formation of 32 invaders before they reach the base or you lose all your lives.',
         instructions:
           'Arrow keys move the ship. SPACE fires. Invaders descend in formation.',
       },
@@ -581,17 +581,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Escape!',
-        shortDesc: 'Fuja da prisão. Cada segundo conta.',
-        objective: 'Chegar à saída antes que os guardas te peguem.',
+        shortDesc: 'Encontre a chave e abra caminho pela prisão antes que acabem os turnos.',
+        objective: 'Pegue a chave e chegue à saída em até 30 movimentos.',
         instructions:
-          'Setas movem. ESPAÇO interage com objetos (chaves, ferramentas).',
+          'Mova-se pelas setas ou pelos botões. Passe sobre a chave para recolhê-la. Com ela, atravesse a porta e siga para a saída.',
       },
       en: {
         title: 'Escape!',
-        shortDesc: 'Break out of prison. Every second counts.',
-        objective: 'Reach the exit before the guards catch you.',
+        shortDesc: 'Find the key and make your way through the prison before you run out of turns.',
+        objective: 'Collect the key and reach the exit within 30 moves.',
         instructions:
-          'Arrow keys move. SPACE interacts with objects (keys, tools).',
+          'Move with the arrows or buttons. Step on the key to pick it up, then pass through the door and head for the exit.',
       },
     },
   },
@@ -606,14 +606,14 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Combate Aéreo Pirata',
-        shortDesc: 'Dogfight contra piratas do ar.',
+        shortDesc: 'Enfrente uma esquadrilha de piratas do ar.',
         objective: 'Abater 5 aviões piratas.',
         instructions:
           'Setas controlam o avião. ESPAÇO atira.',
       },
       en: {
         title: 'Pirate Dogfight',
-        shortDesc: 'Dogfight against sky pirates.',
+        shortDesc: 'Face a squadron of airborne pirates.',
         objective: 'Shoot down 5 pirate planes.',
         instructions:
           'Arrow keys control the plane. SPACE fires.',
@@ -631,15 +631,15 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Bombardeiro Supersônico',
-        shortDesc: 'Mire, solte a bomba, escape da explosão.',
-        objective: 'Destruir 3 alvos sem ser pego.',
+        shortDesc: 'Alinhe o avião com os alvos e solte suas bombas.',
+        objective: 'Acerte os três alvos no solo.',
         instructions:
           'Setas controlam. ESPAÇO solta a bomba. Você precisa estar perto do alvo.',
       },
       en: {
         title: 'Supersonic Bomber',
-        shortDesc: 'Aim, drop the bomb, escape the blast.',
-        objective: 'Destroy 3 targets without being caught.',
+        shortDesc: 'Line up the plane with the targets and drop your bombs.',
+        objective: 'Hit all three ground targets.',
         instructions:
           'Arrow keys control. SPACE drops the bomb. You need to be near the target.',
       },
@@ -676,22 +676,22 @@ export const GAMES: GameManifest[] = [
     year: 1982,
     difficulty: 3,
     genre: 'strategy',
-    controls: 'typing',
+    controls: 'click',
     avgDurationSec: 120,
     i18n: {
       'pt-BR': {
         title: 'O Muro',
         shortDesc: 'Construa o muro antes do ataque.',
-        objective: 'Defender a posição em 12 turnos.',
+        objective: 'Eleve a resistência do muro a 20 antes da chegada do inimigo ou do fim do 12º turno.',
         instructions:
-          'Cada turno mova soldados ou construa. Gerencie recursos.',
+          'Construir usa um soldado. Reforçar usa dois. Observe a resistência do muro, os soldados restantes e a distância do inimigo.',
       },
       en: {
         title: 'The Wall',
         shortDesc: 'Build the wall before the attack.',
-        objective: 'Defend the position in 12 turns.',
+        objective: 'Raise the wall’s strength to 20 before the enemy arrives or turn 12 ends.',
         instructions:
-          'Each turn move soldiers or build. Manage resources.',
+          'Building uses one soldier. Fortifying uses two. Watch wall strength, available soldiers and the enemy’s distance.',
       },
     },
   },
@@ -808,15 +808,15 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Jaws',
-        shortDesc: 'Você é a tubarão. Coma pessoas sem ser pego pelo caçador.',
-        objective: 'Comer o maior número possível de pessoas.',
+        shortDesc: 'Você é o tubarão. Encontre os banhistas e evite o caçador.',
+        objective: 'Alcance os cinco banhistas antes que o caçador pegue o tubarão.',
         instructions:
           'Mova com A/Z/N/M (cima, esquerda, baixo, direita). Cuidado: cada vez que come alguém, os controles trocam aleatoriamente!',
       },
       en: {
         title: 'Jaws',
-        shortDesc: 'You\'re the shark. Eat people without being caught by the hunter.',
-        objective: 'Eat as many people as possible.',
+        shortDesc: 'You are the shark. Find the swimmers and avoid the hunter.',
+        objective: 'Reach all five swimmers before the hunter catches the shark.',
         instructions:
           'Move with A/Z/N/M (up, left, down, right). Beware: every time you eat someone, the controls shuffle!',
       },
@@ -828,22 +828,22 @@ export const GAMES: GameManifest[] = [
     year: 1984,
     difficulty: 3,
     genre: 'arcade',
-    controls: 'click',
+    controls: 'arrows',
     avgDurationSec: 120,
     i18n: {
       'pt-BR': {
         title: 'Bruxas Voadoras',
-        shortDesc: 'Colete ingredientes para a Superwitch. Cuidado com a Broomstick Snatcher.',
+        shortDesc: 'Recolha os ingredientes da poção enquanto protege a vassoura.',
         objective: 'Coletar todos os ingredientes da receita.',
         instructions:
-          'Aperte ESPAÇO para mergulhar e pegar o ingrediente. Mas alguns são a Broomstick Snatcher em disfarce!',
+          'Use as setas ou os botões para alcançar os ingredientes T, E, B e R. Evite as letras vermelhas, que escondem o ladrão de vassouras.',
       },
       en: {
         title: 'Flying Witches',
-        shortDesc: 'Collect ingredients for Superwitch. Beware the Broomstick Snatcher.',
+        shortDesc: 'Gather potion ingredients while protecting your broom.',
         objective: 'Collect every recipe ingredient.',
         instructions:
-          'Press SPACE to dive and grab the ingredient. But some are the Broomstick Snatcher in disguise!',
+          'Use the arrows or buttons to reach ingredients T, E, B and R. Avoid the red letters hiding the broom thief.',
       },
     },
   },
@@ -858,14 +858,14 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Micropuzzle',
-        shortDesc: 'Uma série de mini-puzzles lógicos.',
-        objective: 'Resolver 8 mini-puzzles.',
+        shortDesc: 'Resolva uma sequência de oito enigmas.',
+        objective: 'Resolva oito enigmas.',
         instructions:
-          'Cada puzzle tem instruções próprias. Resposta em uma ou duas palavras.',
+          'Leia cada enigma e digite uma resposta curta. Consulte a dica se precisar.',
       },
       en: {
         title: 'Micropuzzle',
-        shortDesc: 'A series of mini logic puzzles.',
+        shortDesc: 'Solve a sequence of eight riddles.',
         objective: 'Solve 8 mini-puzzles.',
         instructions:
           'Each puzzle has its own instructions. One or two word answer.',
@@ -888,14 +888,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'O computador te insulta e mostra números. Repita antes de virar escravo.',
         objective: 'Chegar a 500 pontos sem deixar cair a 0.',
         instructions:
-          'Aparece um número na tela. Digite o mesmo número. Acerto: +10–20. Erro: -10.',
+          'Digite o número mostrado. Acertar rende de 10 a 20 pontos e errar custa 10. A cada dois segundos, você também perde 5 pontos.',
       },
       en: {
         title: 'Nightmare',
         shortDesc: 'The computer insults you and shows numbers. Repeat before becoming its slave.',
         objective: 'Reach 500 points without dropping to 0.',
         instructions:
-          'A number appears. Type the same number. Hit: +10–20. Miss: -10.',
+          'Enter the number shown. A correct answer earns 10 to 20 points and a wrong one costs 10. You also lose 5 points every two seconds.',
       },
     },
   },
@@ -911,14 +911,14 @@ export const GAMES: GameManifest[] = [
       'pt-BR': {
         title: 'O Mago dos Números',
         shortDesc: 'O Mago joga dois dados. Você precisa somar com números da tela.',
-        objective: 'Limpar todos os números em 8 tentativas.',
+        objective: 'Marque os números de 1 a 9 antes de esgotar as tentativas.',
         instructions:
           'O mago joga dois dados. Encontre dois números na tela cuja soma seja igual à dos dados. Dobradinha = +1 tentativa.',
       },
       en: {
         title: 'The Number Wizard',
         shortDesc: 'The Wizard rolls two dice. You must sum with numbers on the screen.',
-        objective: 'Clear all numbers in 8 tries.',
+        objective: 'Mark off the numbers 1 to 9 before you run out of attempts.',
         instructions:
           'The wizard rolls two dice. Find two numbers on screen whose sum matches. Doubles = +1 try.',
       },
@@ -936,16 +936,16 @@ export const GAMES: GameManifest[] = [
       'pt-BR': {
         title: 'Aspirador de Fantasmas',
         shortDesc: 'Capture fantasmas com o número certo do aspirador.',
-        objective: 'Aspirar 30 fantasmas com 3 vidas.',
+        objective: 'Capture três fantasmas para chegar a 30 pontos antes de perder suas três vidas.',
         instructions:
-          'Fantasmas com números passam. Aperte M para mudar o número do aspirador (0–9). Aperte X para aspirar — só funciona se bater o número.',
+          'Pressione M para mudar o número do aspirador. Espere o fantasma chegar ao lado direito da tela e pressione X quando os números coincidirem.',
       },
       en: {
         title: 'Ghost Vacuum',
         shortDesc: 'Capture ghosts with the right vacuum number.',
-        objective: 'Vacuum 30 ghosts with 3 lives.',
+        objective: 'Catch three ghosts to reach 30 points before losing all three lives.',
         instructions:
-          'Ghosts with numbers pass by. Press M to change the vacuum number (0–9). Press X to vacuum — only works if the numbers match.',
+          'Press M to change the vacuum’s number. Wait for the ghost to reach the right side and press X when the numbers match.',
       },
     },
   },
@@ -986,14 +986,14 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Cemitério',
-        shortDesc: 'Escape do cemitério antes da meia-noite. Esqueletos caçam você.',
+        shortDesc: 'Fuja dos esqueletos e encontre a borda do cemitério em até 40 turnos.',
         objective: 'Sair do cemitério em 40 turnos.',
         instructions:
           'WASD para mover. Você pode cavar buracos (C) para afastar esqueletos — mas cuidado para não cair neles!',
       },
       en: {
         title: 'Cemetery',
-        shortDesc: 'Escape the cemetery before midnight. Skeletons hunt you.',
+        shortDesc: 'Dodge skeletons and reach the cemetery edge within 40 turns.',
         objective: 'Get out in 40 turns.',
         instructions:
           'WASD to move. You can dig holes (C) to keep skeletons away — but don\'t fall in them!',
@@ -1011,17 +1011,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Casa Maluca',
-        shortDesc: 'As portas mudam sozinhas. Alinhe todas para escapar.',
+        shortDesc: 'Mova as portas para alinhar as três antes que o fantasma chegue.',
         objective: 'Alinhar as 3 portas antes do fantasma te pegar.',
         instructions:
-          'Cada turno, as portas se movem aleatoriamente. Você pode inverter uma porta por vez. Cuidado com o fantasma que se aproxima!',
+          'Pressione 1, 2 ou 3 para mover a porta correspondente. Ela avança uma posição e inverte a direção quando chega ao limite. Cada jogada aproxima o fantasma.',
       },
       en: {
         title: 'Crazy House',
-        shortDesc: 'The doors move on their own. Align them all to escape.',
+        shortDesc: 'Move the doors to line up all three before the ghost arrives.',
         objective: 'Align the 3 doors before the ghost catches you.',
         instructions:
-          'Each turn, the doors move randomly. You can flip one door at a time. Beware the approaching ghost!',
+          'Press 1, 2 or 3 to move that door one position. It reverses direction at an edge. Each move brings the ghost closer.',
       },
     },
   },
@@ -1037,17 +1037,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Labirinto Assombrado',
-        shortDesc: 'Você só vê o que está à frente. Fantasmas te teleportam.',
+        shortDesc: 'Encontre o caminho em primeira pessoa antes que o fantasma alcance você.',
         objective: 'Encontrar a cruz (+) no labirinto.',
         instructions:
-          'Você só vê 3 células à frente. N para virar à esquerda. M para virar à direita. ESPAÇO para ir em frente. Fantasmas te jogam em outro lugar!',
+          'Você enxerga três casas à frente. Use N e M para virar e Espaço para avançar. Evite encontrar o fantasma na mesma casa.',
       },
       en: {
         title: 'Haunted Labyrinth',
-        shortDesc: 'You only see what\'s ahead. Ghosts teleport you.',
+        shortDesc: 'Find the path in first person before the ghost reaches you.',
         objective: 'Find the cross (+) in the maze.',
         instructions:
-          'You only see 3 cells ahead. N turns left. M turns right. SPACE goes forward. Ghosts throw you somewhere else!',
+          'You can see three squares ahead. Turn with N and M and move forward with Space. Avoid sharing a square with the ghost.',
       },
     },
   },
@@ -1090,17 +1090,17 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Marie Celeste',
-        shortDesc: 'Aventura no navio fantasma. Encontre os sobreviventes.',
-        objective: 'Resolver o mistério do Marie Celeste.',
+        shortDesc: 'Explore um navio abandonado e descubra a pista que resolve o mistério.',
+        objective: 'Encontre o bilhete, descubra como destrancar o depósito e volte ao convés com a pista.',
         instructions:
-          'Comandos de 2 palavras. Verbos: PEGAR, LEVAR, LARGAR, EXAMINAR, ABRIR, FECHAR, SUBIR, DESCER, AMARRAR, CORTAR, VESTIR, ENXUGAR. Direções: PRO, POP, BOR, BOM.',
+          'Use IR seguido de uma saída indicada na sala. Experimente PEGAR, LER, EXAMINAR, ABRIR e INVENTÁRIO. AJUDA mostra os comandos disponíveis.',
       },
       en: {
         title: 'Marie Celeste',
-        shortDesc: 'Adventure on the ghost ship. Find the survivors.',
-        objective: 'Solve the mystery of the Marie Celeste.',
+        shortDesc: 'Explore an abandoned ship and find the clue that solves the mystery.',
+        objective: 'Find the note, discover how to unlock the hold and return to the deck with the clue.',
         instructions:
-          '2-word commands. Verbs: GET, CARRY, DROP, EXAMINE, OPEN, CLOSE, CLIMB, DESCEND, TIE, CUT, WEAR, WIPE. Directions: FWD, BACK, PORT, STBD.',
+          'Type GO followed by an exit listed in the room. Try GET, READ, EXAMINE, OPEN and INVENTORY. HELP lists the available commands.',
       },
     },
   },
@@ -1118,14 +1118,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'O Mestre escolhe um assunto. Você descobre a regra.',
         objective: 'Acertar 3 respostas "sim" seguidas.',
         instructions:
-          'O Mestre escolhe um tema (filmes, animais, etc.). Você sugere exemplos. Ele responde sim/não. Descubra a regra.',
+          'Envie uma palavra por vez. Compare as respostas para descobrir a regra sobre as letras ou o comprimento das palavras.',
       },
       en: {
         title: 'Say, Master',
         shortDesc: 'The Master picks a subject. You find the rule.',
         objective: 'Get 3 "yes" answers in a row.',
         instructions:
-          'The Master picks a theme (movies, animals, etc.). You suggest examples. He answers yes/no. Find the rule.',
+          'Submit one word at a time. Compare the answers to discover the rule about spelling or word length.',
       },
     },
   },
@@ -1161,19 +1161,19 @@ export const GAMES: GameManifest[] = [
     year: 1985,
     difficulty: 4,
     genre: 'strategy',
-    controls: 'typing',
+    controls: 'click',
     avgDurationSec: 300,
     i18n: {
       'pt-BR': {
         title: 'Star Trek',
-        shortDesc: 'A Enterprise contra os Klingons. Enfrente a Quadrante.',
+        shortDesc: 'Comande a Enterprise e combata os klingons antes que o tempo ou a energia acabe.',
         objective: 'Destruir todos os Klingons antes do tempo acabar.',
         instructions:
-          'Setores do quadrante 8x8. Use torpédos e fótons. Gerencie energia e escudos.',
+          'Escolha a direção de disparo e use o feixe de energia ou torpedos. Gerencie a energia e os escudos.',
       },
       en: {
         title: 'Star Trek',
-        shortDesc: 'The Enterprise vs the Klingons. Take on the Quadrant.',
+        shortDesc: 'Command the Enterprise and fight the Klingons before time or energy runs out.',
         objective: 'Destroy all Klingons before time runs out.',
         instructions:
           '8x8 quadrant sectors. Use photon torpedoes and phasers. Manage energy and shields.',
@@ -1194,14 +1194,14 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Quebre todos os tijolos sem deixar a bola cair.',
         objective: 'Limpar 3 fases de tijolos.',
         instructions:
-          'Setas movem a raquete. A bola rebate nos tijolos. Escolha o tamanho da raquete (1–9).',
+          'Mova a raquete com as setas esquerda e direita ou com os botões. A posição em que a bola toca a raquete altera sua trajetória. Cada bola perdida custa uma vida.',
       },
       en: {
         title: 'Super Breakout',
         shortDesc: 'Break all the bricks without losing the ball.',
         objective: 'Clear 3 stages of bricks.',
         instructions:
-          'Arrows move the paddle. The ball bounces off bricks. Pick paddle size (1–9).',
+          'Move the paddle with the left and right arrows or the buttons. Where the ball hits the paddle changes its path. Each missed ball costs one life.',
       },
     },
   },
@@ -1211,7 +1211,7 @@ export const GAMES: GameManifest[] = [
     year: 1985,
     difficulty: 3,
     genre: 'horror',
-    controls: 'typing',
+    controls: 'click',
     avgDurationSec: 240,
     isTextHeavy: true,
     i18n: {
@@ -1298,7 +1298,7 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Jogo tradicional de lápis e papel adaptado para o computador.',
         objective: 'Completar mais quadrados que o computador.',
         instructions:
-          'Jogo de pontos e linhas em um grid 5×5. Conecte pontos adjacentes. Ao fechar um quadrado, você joga outra vez.',
+          'Jogo de pontos e linhas em uma grade de 5 × 5 pontos. Conecte pontos adjacentes. Ao fechar um quadrado, você joga outra vez.',
       },
       en: {
         title: 'Gustavus',
@@ -1325,16 +1325,16 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Memorize a posição de 9 números. Um muda. Qual?',
         objective: 'Acertar 5 rodadas seguidas.',
         instructions:
-          'Memorize os 9 números na tela. Aperte qualquer tecla. Um número muda de posição. Aperte de novo uma tecla e entre com o número (1-9) que se moveu.',
-        controlsHint: 'Clique ou tecla para revelar · 1-9 para responder',
+          'Memorize os nove números e compare as duas posições exibidas. A tela avança automaticamente. Espaço ou o botão de avanço antecipa a próxima etapa. Digite o número que se moveu.',
+        controlsHint: 'Espaço para avançar · 1 a 9 para responder',
       },
       en: {
         title: 'Spy Eyes',
         shortDesc: 'Memorize 9 numbers. One moves. Which?',
         objective: 'Get 5 in a row.',
         instructions:
-          'Memorize 9 numbers on screen. Press any key. One number moves. Press a key again and enter the number (1-9) that moved.',
-        controlsHint: 'Click or key to reveal · 1-9 to answer',
+          'Memorize the nine numbers and compare the two layouts. The display advances automatically. Press Space or the advance button to move on sooner. Enter the number that moved.',
+        controlsHint: 'Space to advance · 1 to 9 to answer',
       },
     },
   },
@@ -1350,17 +1350,17 @@ export const GAMES: GameManifest[] = [
       'pt-BR': {
         title: 'Holofote',
         shortDesc: 'Atravesse o território inimigo sem ser pego pelo holofote.',
-        objective: 'Cruzar o terreno ida e volta antes do holofote te pegar.',
+        objective: 'Complete oito travessias de ida e volta sem ser apanhado pelo holofote.',
         instructions:
-          'Mova com M (direita) e N (esquerda). Esconda-se atrás de árvores (=) e pedras. O holofote acende/apaga em ciclos. Cruze ida e volta. Quantas missões aguenta?',
+          'Use N e M, as setas ou os botões para caminhar. Quando a luz acender, procure abrigo nas casas marcadas do percurso.',
         controlsHint: 'N = esquerda · M = direita',
       },
       en: {
         title: 'Spotlight',
         shortDesc: 'Cross enemy territory without being caught by the spotlight.',
-        objective: 'Cross the terrain there and back before the spotlight catches you.',
+        objective: 'Complete eight round trips without being caught in the spotlight.',
         instructions:
-          'Move with M (right) and N (left). Hide behind trees (=) and rocks. The spotlight cycles on/off. Cross there and back. How many missions can you last?',
+          'Move with N and M, the arrows or the buttons. Take cover on marked squares when the light comes on.',
         controlsHint: 'N = left · M = right',
       },
     },
@@ -1406,7 +1406,7 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Coloque 10 números em ordem do menor para o maior.',
         objective: 'Subir de Espião Aprendiz Nível 5 até Superespião.',
         instructions:
-          'Em cada rodada, 10 posições vazias. Receba um número (1-99). Coloque na posição certa (1-10) para manter a ordem crescente. D = descartar (você tem D descartes por nível).',
+          'Em cada rodada, 10 posições vazias. Receba um número (1-99). Coloque na posição certa (1-10) para manter a ordem crescente. Use D para descartar. O número de descartes disponíveis aparece na tela.',
         controlsHint: 'Digite 1-10 para posição · D = descartar',
       },
       en: {
@@ -1414,7 +1414,7 @@ export const GAMES: GameManifest[] = [
         shortDesc: 'Place 10 numbers in order from smallest to largest.',
         objective: 'Climb from Trainee Spy Level 5 to Superspy.',
         instructions:
-          'Each round has 10 empty slots. You get a number (1-99). Place it in the right slot (1-10) to keep ascending order. D = discard (you get D discards per level).',
+          'Each round has 10 empty slots. You get a number (1-99). Place it in the right slot (1-10) to keep ascending order. Use D to discard. The screen shows how many discards remain.',
         controlsHint: 'Type 1-10 for slot · D = discard',
       },
     },
@@ -1430,19 +1430,19 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Decodificador de Mensagens Secretas',
-        shortDesc: 'Codifique e decodifique mensagens com cifra de César.',
+        shortDesc: 'Transforme uma mensagem em código e recupere o texto pelo modo de leitura.',
         objective: 'Praticar a Rede de Espionagem.',
         instructions:
-          '1 = Codificar: entre com a mensagem, veja o código (letras deslocadas + invertidas + pares trocados). 2 = Decodificar: cole o código e receba a mensagem original.',
-        controlsHint: '1 = codificar · 2 = decodificar · digite a mensagem',
+          'Selecione o modo, digite a mensagem ou o código no campo e envie. Use os caracteres indicados na tela.',
+        controlsHint: 'Selecione o modo e envie o texto.',
       },
       en: {
         title: 'Secret Message Coder',
-        shortDesc: 'Encode and decode messages with a Caesar cipher.',
+        shortDesc: 'Turn a message into code and recover it using the reading mode.',
         objective: 'Practice for the Spy Network.',
         instructions:
-          '1 = Encode: type a message, see the code (letters shifted + reversed + pairs swapped). 2 = Decode: paste the code, get the original message.',
-        controlsHint: '1 = encode · 2 = decode · type your message',
+          'Select a mode, enter a message or code in the field and submit. Use the characters shown on the screen.',
+        controlsHint: 'Select a mode and submit the text.',
       },
     },
   },
@@ -1458,18 +1458,18 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Encontro Marcado',
-        shortDesc: 'Aventura: pegue a maleta, ache a chave, entregue ao contato antes do último voo.',
+        shortDesc: 'Localize a chave e a maleta, encontre o contato e termine a missão antes do último voo.',
         objective: 'Completar a missão de espionagem antes do último voo.',
         instructions:
-          'Use 2 palavras: IR [lugar], SEGUIR [espião], EXAMINAR, DIZER [senha], LER, ABRIR [número], DEIXAR [mensagem], ESPERAR [min], HORA. Encontre a chave (examine inimigos), descubra a senha, e encontre o contato no horário.',
+          'Viaje entre os destinos disponíveis. Examine os locais, leia a pista e use a senha com o contato. Deixe o informe e volte ao aeroporto antes do último voo.',
         controlsHint: '2 palavras por comando · ENTER',
       },
       en: {
         title: 'Dead Drop',
-        shortDesc: 'Adventure: get the briefcase, find the key, deliver to the contact before the last flight.',
+        shortDesc: 'Find the key and briefcase, meet the contact and complete the mission before the last flight.',
         objective: 'Complete the spy mission before the last flight.',
         instructions:
-          'Use 2-word commands: GO [place], FOLLOW [spy], EXAMINE, SAY [password], READ, OPEN [number], LEAVE [message], WAIT [min], TIME. Find the key (examine enemies), learn the password, find the contact on time.',
+          'Travel between the available destinations. Examine places, read the clue and use the password with the contact. Leave the report and return to the airport before the last flight.',
         controlsHint: '2 words per command · ENTER',
       },
     },
@@ -1485,18 +1485,18 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Código Morse',
-        shortDesc: 'Decodifique e transmita mensagens em código Morse.',
-        objective: 'Acertar 10 mensagens seguidas.',
+        shortDesc: 'Reconheça letras pelos pontos e traços do código Morse.',
+        objective: 'Identifique dez letras seguidas.',
         instructions:
-          'O computador mostra uma letra em Morse (· e –). Clique na letra correspondente. Depois você decodifica palavras inteiras.',
+          'Observe os pontos e traços e escolha a letra correspondente entre as opções da rodada.',
         controlsHint: 'Clique na letra correta',
       },
       en: {
         title: 'Morse Code',
-        shortDesc: 'Decode and transmit messages in Morse code.',
-        objective: 'Get 10 messages in a row.',
+        shortDesc: 'Recognize letters by their Morse dots and dashes.',
+        objective: 'Identify ten letters in a row.',
         instructions:
-          'The computer shows a letter in Morse (· and –). Click the matching letter. Then you decode full words.',
+          'Watch the dots and dashes and select the matching letter from the choices for that round.',
         controlsHint: 'Click the correct letter',
       },
     },
@@ -1515,15 +1515,15 @@ export const GAMES: GameManifest[] = [
     i18n: {
       'pt-BR': {
         title: 'Apple Logo',
-        shortDesc: 'Linguagem Logo completa com turtle graphics, REPEAT, procedures e variáveis.',
+        shortDesc: 'Desenhe com a tartaruga usando comandos Logo, repetições, procedimentos e variáveis.',
         objective: 'Programar a tartaruga para desenhar formas geométricas, fractais e arte generativa.',
         instructions:
-          'Digite comandos Logo: FD n (avança), BK n (recua), RT n (direita), LT n (esquerda), PU/PD (caneta), REPEAT n [ ... ], TO nome :a END (define procedure), MAKE "x v (variável). ↑/↓ navega histórico. EXEMPLOS carrega programas prontos.',
+          'Digite comandos Logo: FD n (avança), BK n (recua), RT n (direita), LT n (esquerda), PU/PD (caneta), REPEAT n [ ... ], TO nome :a END (define um procedimento), MAKE "x v (variável). Use ↑ e ↓ para percorrer o histórico. EXEMPLOS mostra programas que você pode carregar.',
         controlsHint: 'Digite comandos + ENTER · ↑↓ histórico',
       },
       en: {
         title: 'Apple Logo',
-        shortDesc: 'Full Logo language with turtle graphics, REPEAT, procedures and variables.',
+        shortDesc: 'Draw with the turtle using Logo commands, loops, procedures and variables.',
         objective: 'Program the turtle to draw geometric shapes, fractals and generative art.',
         instructions:
           'Type Logo commands: FD n (forward), BK n (back), RT n (right), LT n (left), PU/PD (pen), REPEAT n [ ... ], TO name :a END (define procedure), MAKE "x v (variable). ↑/↓ navigates history. EXAMPLES loads preset programs.',

@@ -123,14 +123,14 @@ function onQuit() { router.push('/') }
           :style="{ left: `${cannonX / W * 100}%`, top: `${(H - 20) / H * 100}%`, transform: 'translate(-50%, -50%)' }"
         >⌐_</div>
       </div>
-      <p class="text-xs text-amber">SCORE <span class="font-bold">{{ score }}</span>/10</p>
+      <p class="text-xs text-amber">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="font-bold">{{ score }}</span>/10</p>
       <div v-if="status === 'playing'" class="grid grid-cols-3 gap-2">
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a esquerda' : 'Move left'" @click="move(-15)">◀</button>
-        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="fire">FIRE</button>
+        <button class="min-h-11 touch-manipulation arcade-btn arcade-btn-amber text-[10px] py-1" @click="fire">{{ locale.isPt ? 'ATIRAR' : 'FIRE' }}</button>
         <button class="min-h-11 touch-manipulation arcade-btn-ghost border border-surface-600 text-[10px] py-1" :aria-label="locale.current === 'pt-BR' ? 'Mover para a direita' : 'Move right'" @click="move(15)">▶</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ DEFENDED ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ BASE HIT ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ BASE DEFENDIDA ★' : '★ DEFENDED ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ BASE ATINGIDA ✕' : '✕ BASE HIT ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

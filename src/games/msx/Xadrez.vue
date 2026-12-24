@@ -6,11 +6,16 @@ import { useLocaleStore } from '../../stores/locale'
 import { useAudio } from '../../composables/useAudio'
 import { useRoundTimer } from '../../composables/useRoundTimer'
 import { useBoardFocus } from './useBoardFocus'
+import GameLog from '../../components/GameLog.vue'
+import { useTableChallenge } from './useTableChallenge'
 import CrtFrame from '../../components/CrtFrame.vue'
 
 const router = useRouter()
 const locale = useLocaleStore()
 const { sfx } = useAudio()
+const challengeNames = [['Torre na coluna', 'Rook file'], ['Promoção do peão', 'Pawn promotion'], ['Ataque de cavalo', 'Knight attack']]
+const challenge = useTableChallenge('xadrez', challengeNames.length)
+const { index: challengeIndex, moves: challengeMoves, best, result: challengeResult } = challenge
 
 type Piece = { type: 'p' | 'n' | 'b' | 'r' | 'q' | 'k'; color: 'w' | 'b' }
 const board = ref<(Piece | null)[][]>([])
@@ -24,9 +29,12 @@ const { schedule, cancel } = useRoundTimer()
 function initBoard() {
   const empty: (Piece | null)[][] = Array(8).fill(null).map(() => Array(8).fill(null))
   if (edition.remastered) {
-    empty[0][4] = { type: 'k', color: 'b' }
-    empty[3][4] = { type: 'k', color: 'w' }
-    empty[4][0] = { type: 'r', color: 'w' }
+    const setups: [number, number, Piece['type'], Piece['color']][][] = [
+      [[0, 4, 'k', 'b'], [3, 4, 'k', 'w'], [4, 0, 'r', 'w']],
+      [[0, 7, 'k', 'b'], [1, 2, 'p', 'w'], [2, 3, 'k', 'w'], [4, 5, 'p', 'b']],
+      [[1, 5, 'k', 'b'], [4, 4, 'n', 'w'], [4, 2, 'k', 'w'], [2, 7, 'r', 'b']],
+    ]
+    for (const [row, column, type, color] of setups[challengeIndex.value]) empty[row][column] = { type, color }
     return empty
   }
   const back: Piece['type'][] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r']
@@ -56,10 +64,12 @@ function squareLabel(r: number, c: number, piece: Piece | null) {
 }
 
 function start() {
+  if (edition.remastered) challenge.begin()
   focusIndex.value = 52
   cancel()
   board.value = initBoard()
   turn.value = 'w'
+  if (edition.remastered) focusIndex.value = board.value.flat().findIndex(piece => piece?.color === 'w' && piece.type !== 'k')
   selected.value = null
   validMoves.value = []
   log.value = [locale.current === 'pt-BR' ? 'Brancas começam.' : 'White starts.']
@@ -157,6 +167,7 @@ function select(r: number, c: number) {
 
 function move(mv: { r: number; c: number }) {
   if (!selected.value) return
+  if (edition.remastered && turn.value === 'w') challengeMoves.value++
   const { r, c } = selected.value
   const piece = board.value[r][c]!
   const target = board.value[mv.r][mv.c]
@@ -171,10 +182,17 @@ function move(mv: { r: number; c: number }) {
   validMoves.value = []
   turn.value = turn.value === 'w' ? 'b' : 'w'
   // Check checkmate
-  if (!findKing('w')) { status.value = 'lost'; sfx.lose(); return }
-  if (!findKing('b')) { status.value = 'won'; sfx.win(); return }
+  if (!findKing('w')) { endGame(false); return }
+  if (!findKing('b')) { endGame(true); return }
   if (isInCheck(turn.value)) log.value.push(locale.current === 'pt-BR' ? '⚠ Xeque!' : '⚠ Check!')
   if (turn.value === 'b') schedule(aiMove, 500)
+}
+
+function endGame(won: boolean) {
+  status.value = won ? 'won' : 'lost'
+  if (edition.remastered) challenge.finish(won ? Math.max(50, 300 - challengeMoves.value * 5) : 0)
+  if (won) sfx.win()
+  else sfx.lose()
 }
 
 function aiMove() {
@@ -190,8 +208,7 @@ function aiMove() {
     }
   }
   if (allMoves.length === 0) {
-    status.value = 'won'
-    sfx.win()
+    endGame(true)
     return
   }
   const choice = allMoves[Math.floor(Math.random() * allMoves.length)]
@@ -216,29 +233,45 @@ function onQuit() { router.push('/') }
 
 const STORAGE_KEY = edition.remastered ? 'hdma-remastered:xadrez:save' : 'hdma-mlogo-era:xadrez:save'
 function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ board: board.value, turn: turn.value }))
-  sfx.coin()
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ board: board.value, turn: turn.value, status: status.value, ...(edition.remastered ? { challenge: challengeIndex.value, moves: challengeMoves.value, result: challengeResult.value } : {}) }))
+    log.value.push(locale.isPt ? 'Partida salva.' : 'Game saved.')
+    sfx.coin()
+  } catch {
+    log.value.push(locale.isPt ? 'Falha ao salvar a partida.' : 'Could not save the game.')
+  }
 }
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const data = JSON.parse(raw)
-      if (!Array.isArray(data.board) || data.board.length !== 8
-        || !data.board.every((row: unknown) => Array.isArray(row) && row.length === 8
-          && row.every((piece) => piece === null || ((piece?.color === 'w' || piece?.color === 'b')
-            && ['p', 'n', 'b', 'r', 'q', 'k'].includes(piece?.type))))
-        || (data.turn !== 'w' && data.turn !== 'b')) return
-      cancel()
-      board.value = data.board
-      turn.value = data.turn
-      selected.value = null
-      validMoves.value = []
-      status.value = 'playing'
-      if (turn.value === 'b') schedule(aiMove, 500)
-      log.value.push(locale.current === 'pt-BR' ? '↻ Carregado' : '↻ Loaded')
+    if (!raw) {
+      log.value.push(locale.isPt ? 'Nenhuma partida salva.' : 'No saved game.')
+      return
     }
-  } catch {}
+    const data = JSON.parse(raw)
+    if (!Array.isArray(data.board) || data.board.length !== 8
+      || !data.board.every((row: unknown) => Array.isArray(row) && row.length === 8
+        && row.every((piece) => piece === null || ((piece?.color === 'w' || piece?.color === 'b')
+          && ['p', 'n', 'b', 'r', 'q', 'k'].includes(piece?.type))))
+      || (data.turn !== 'w' && data.turn !== 'b')) throw new Error('Invalid board')
+    cancel()
+    if (edition.remastered) {
+      challengeIndex.value = Number.isInteger(data.challenge) && data.challenge >= 0 && data.challenge < challengeNames.length ? data.challenge : 0
+      challengeMoves.value = Number.isSafeInteger(data.moves) && data.moves >= 0 ? data.moves : 0
+      challengeResult.value = Number.isSafeInteger(data.result) && data.result >= 0 ? data.result : null
+    }
+    board.value = data.board
+    turn.value = data.turn
+    selected.value = null
+    validMoves.value = []
+    if (!findKing('w')) status.value = 'lost'
+    else if (!findKing('b')) status.value = 'won'
+    else status.value = data.status === 'won' || data.status === 'lost' ? data.status : 'playing'
+    if (status.value === 'playing' && turn.value === 'b') schedule(aiMove, 500)
+    log.value.push(locale.current === 'pt-BR' ? '↻ Carregado' : '↻ Loaded')
+  } catch {
+    log.value.push(locale.isPt ? 'Falha ao carregar a partida.' : 'Could not load the game.')
+  }
 }
 </script>
 
@@ -256,15 +289,19 @@ function load() {
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
+      <div v-if="edition.remastered" class="rounded-lg border border-cyan/40 bg-surface-800 p-3">
+        <strong class="text-cyan">{{ challengeNames[challengeIndex][locale.isPt ? 0 : 1] }}</strong>
+        <p class="text-xs text-ink-muted">{{ locale.isPt ? 'Jogadas' : 'Moves' }} {{ challengeMoves }} · {{ locale.isPt ? 'Recorde' : 'Best' }} {{ best }}<span v-if="challengeResult !== null"> · {{ locale.isPt ? 'Pontos' : 'Points' }} {{ challengeResult }}</span></p>
+      </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span :class="turn === 'w' ? 'amber-phosphor' : 'text-ink-muted'">{{ locale.current === 'pt-BR' ? 'BRANCAS' : 'WHITE' }}</span>
         <div class="flex gap-1">
-          <button class="arcade-btn-ghost border border-surface-600 text-[10px] px-2 py-0.5" @click="save">SAVE</button>
-          <button class="arcade-btn-ghost border border-surface-600 text-[10px] px-2 py-0.5" @click="load">LOAD</button>
+          <button class="arcade-btn-ghost border border-surface-600 text-[10px] px-2 py-0.5" @click="save">{{ locale.isPt ? 'SALVAR' : 'SAVE' }}</button>
+          <button class="arcade-btn-ghost border border-surface-600 text-[10px] px-2 py-0.5" @click="load">{{ locale.isPt ? 'CARREGAR' : 'LOAD' }}</button>
         </div>
         <span :class="turn === 'b' ? 'text-ink' : 'text-ink-muted'">{{ locale.current === 'pt-BR' ? 'PRETAS' : 'BLACK' }}</span>
       </div>
-      <div class="grid grid-cols-8 gap-0 bg-void-deep border border-surface-600 mx-auto" style="width: 100%; max-width: 30rem;" @keydown="navigate" role="group" :aria-label="locale.isPt ? 'Tabuleiro, use as setas para navegar' : 'Board, use arrow keys to navigate'">
+      <div :class="{ 'salon-board': edition.remastered }" class="grid grid-cols-8 gap-0 bg-void-deep border border-surface-600 mx-auto" style="width: 100%; max-width: 30rem;" @keydown="navigate" role="group" :aria-label="locale.isPt ? 'Tabuleiro, use as setas para navegar' : 'Board, use arrow keys to navigate'">
         <template v-for="(row, r) in board" :key="`r-${r}`">
           <button type="button"
             :aria-label="squareLabel(r, c, piece)"
@@ -285,8 +322,20 @@ function load() {
           </button>
         </template>
       </div>
+      <GameLog :entries="log" :limit="2" class="text-xs text-ink-muted" />
       <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VOCÊ VENCEU ★' : '★ YOU WIN ★' }}</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ DERROTADO ✕</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ {{ locale.isPt ? 'DERROTA' : 'DEFEAT' }} ✕</p>
     </div>
   </CrtFrame>
 </template>
+
+<style scoped>
+.salon-board { border:6px solid #806b49; border-radius:.45rem; overflow:hidden; box-shadow:0 10px 25px #07100d55; }
+.salon-board .bg-surface-700 { background:#435b50; }
+.salon-board .bg-void-deep { background:#243a35; }
+.salon-board button { position:relative; }
+.salon-board button[aria-pressed="true"] { outline:3px solid #ffc875; outline-offset:-3px; }
+.salon-board button.ring-cyan::after { content:''; position:absolute; bottom:8%; right:8%; width:16%; height:16%; background:#9df8e1; border-radius:50%; }
+.salon-board button:focus-visible { outline:3px solid white; outline-offset:-3px; }
+.salon-board button span { font-size:clamp(1.15rem,5vw,2.55rem); line-height:1; }
+</style>

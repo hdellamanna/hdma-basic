@@ -74,7 +74,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-xs text-ink-muted">TRIES: <span :class="tries >= 5 ? 'danger-phosphor' : 'text-amber'">{{ tries }}/6</span></p>
+      <p class="text-xs text-ink-muted">{{ locale.isPt ? 'TENTATIVAS:' : 'TRIES:' }} <span :class="tries >= 5 ? 'danger-phosphor' : 'text-amber'">{{ tries }}/6</span></p>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
       <div v-if="status === 'playing'" class="space-y-2">
         <div class="flex justify-center gap-2">
@@ -89,10 +89,10 @@ function onQuit() { router.push('/') }
             class="w-14 h-14 bg-void-deep border border-surface-600 text-center text-3xl text-amber phosphor font-display outline-none focus:border-phosphor-green"
           />
         </div>
-        <button class="arcade-btn arcade-btn-amber w-full" @click="submit">▶ SUBMIT</button>
+        <button class="arcade-btn arcade-btn-amber w-full" @click="submit">{{ locale.isPt ? '▶ ENVIAR' : '▶ SUBMIT' }}</button>
       </div>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ WEAPON FOUND ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ WEAPON LOST ✕</p>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ ARMA ENCONTRADA ★' : '★ WEAPON FOUND ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ ARMA PERDIDA ✕' : '✕ WEAPON LOST ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

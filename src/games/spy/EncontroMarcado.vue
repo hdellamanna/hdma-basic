@@ -296,8 +296,8 @@ function onQuit() { router.push('/') }
         />
       </form>
       <div v-else class="mt-2 border-t border-surface-600 pt-2 text-center">
-        <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display">★ MISSÃO COMPLETA ★</p>
-        <p v-else class="danger-phosphor text-shadow-neon font-display">✕ MISSÃO FALHOU ✕</p>
+        <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display">{{ locale.isPt ? '★ MISSÃO COMPLETA ★' : '★ MISSION COMPLETE ★' }}</p>
+        <p v-else class="danger-phosphor text-shadow-neon font-display">{{ locale.isPt ? '✕ MISSÃO FALHOU ✕' : '✕ MISSION FAILED ✕' }}</p>
       </div>
     </div>
   </CrtFrame>

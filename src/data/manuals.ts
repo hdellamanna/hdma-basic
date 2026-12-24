@@ -13,13 +13,13 @@ export const MANUALS: Manual[] = [
         title: 'HAUNTED HOUSE',
         subtitle: 'Write Your Own Adventure Programs · 1983',
         blurb:
-          'A casa mal-assombrada. Crie sua própria aventura em texto — ou jogue a clássica Haunted House, o programa-jogo de 300+ linhas escrito para este manual. Um único jogo, mas enorme: 26 salas, 11 objetos, 7 puzzles, dois finais.',
+          'O manual ensina a criar uma aventura em texto. Na adaptação jogável, explore as 26 salas da mansão e leve três tesouros à saída dos fundos.',
       },
       en: {
         title: 'HAUNTED HOUSE',
         subtitle: 'Write Your Own Adventure Programs · 1983',
         blurb:
-          'The haunted house. Build your own text adventure — or play the classic Haunted House, a 300+ line program-game written for this manual. One game, but huge: 26 rooms, 11 objects, 7 puzzles, two endings.',
+          'The manual teaches you to build a text adventure. In this adaptation, explore 26 rooms and bring three treasures to the back exit.',
       },
     },
   },
@@ -33,15 +33,15 @@ export const MANUALS: Manual[] = [
     i18n: {
       'pt-BR': {
         title: 'COMPUTER SPACE GAMES',
-        subtitle: '14 jogos de ficção científica · 1982',
+        subtitle: '13 jogos de ficção científica · 1982',
         blurb:
-          'Decole da Starship, lance um satélite nos Jogos Intergaláticos, derrote Elron o Alienígena Mal, alune no Moonlander, fuja dos Monsters of Galacticon, snipe alienígenas, atravesse o Asteroid Belt, viaje ao futuro, morra em Death Valley, desarme Space Mines, resgate astronautas e pouse com Touchdown.',
+          'Treze jogos de ficção científica. Lance um satélite, atravesse um cinturão de asteroides, resgate astronautas e controle o motor durante um pouso lunar.',
       },
       en: {
         title: 'COMPUTER SPACE GAMES',
-        subtitle: '14 sci-fi games · 1982',
+        subtitle: '13 sci-fi games · 1982',
         blurb:
-          'Take off the Starship, launch a satellite in the Intergalactic Games, defeat Elron the Evil Alien, land on Moonlander, escape Monsters of Galacticon, snipe aliens, cross the Asteroid Belt, trip into the future, die in Death Valley, disarm Space Mines, rescue astronauts and touchdown.',
+          'Thirteen science-fiction games. Launch a satellite, navigate an asteroid belt, rescue astronauts and control the engine during a lunar landing.',
       },
     },
   },
@@ -57,13 +57,13 @@ export const MANUALS: Manual[] = [
         title: 'DUNGEON OF DOOM',
         subtitle: 'Fantasy Games · 1983',
         blurb:
-          'Castle of Crekkan jaz em ruínas, devastada pelo feiticeiro Klimm. Desça às cavernas, enfrente monstros, armadilhas mágicas e recupere o Ídolo Mágico. O programa-jogo: um RPG procedural completo com geração de masmorras, criação de personagem e livro de lore.',
+          'Crie um herói, compre equipamento e desça à masmorra do feiticeiro Klimm em busca do Ídolo Mágico. Os encontros e os tesouros variam a cada exploração.',
       },
       en: {
         title: 'DUNGEON OF DOOM',
         subtitle: 'Fantasy Games · 1983',
         blurb:
-          'The Castle of Crekkan lies in ruins, devastated by the sorcerer Klimm. Descend into the caverns, face monsters and magic traps and recover the Magic Idol. The program-game: a full procedural RPG with dungeon generator, character creator and book of lore.',
+          'Create a hero, buy equipment and descend into the dungeon of the sorcerer Klimm in search of the Magic Idol. Encounters and treasures change as you explore.',
       },
     },
   },
@@ -79,13 +79,13 @@ export const MANUALS: Manual[] = [
         title: 'COMPUTER BATTLE GAMES',
         subtitle: '13 jogos de batalha · 1982',
         blurb:
-          'Dê o código de Robot Missile, decore The Vital Message, ganhe o Shootout, lidere o Desert Tank Battle, tome a Battle at Traitor\'s Castle, defenda-se dos Robot Invaders, encontre a Secret Weapon, Escape!, pilote o Pirate Dogfight, voe no Supersonic Bomber, evite o Iceberg e derrube The Wall.',
+          'Os desafios alternam reflexo, memória e estratégia. Desarme um míssil, memorize uma mensagem, pilote um avião, desvie de um iceberg e construa um muro antes do ataque.',
       },
       en: {
         title: 'COMPUTER BATTLE GAMES',
         subtitle: '13 battle games · 1982',
         blurb:
-          'Defuse the Robot Missile, memorize The Vital Message, win the Shootout, lead the Desert Tank Battle, take the Battle at Traitor\'s Castle, defend from Robot Invaders, find the Secret Weapon, Escape!, fly the Pirate Dogfight, bomb in the Supersonic Bomber, dodge the Iceberg and tear down The Wall.',
+          'These challenges combine reflexes, memory and strategy. Defuse a missile, memorize a message, pilot a plane, dodge an iceberg and build a wall before the attack.',
       },
     },
   },
@@ -101,13 +101,13 @@ export const MANUALS: Manual[] = [
         title: 'WEIRD COMPUTER GAMES',
         subtitle: '6 jogos bizarros · 1984',
         blurb:
-          'Suba a Tower of Terror até a meia-noite, role caveiras da Skulls of The Pyramid, lute com Monster Wrestling (cálculos rápidos!), fuja do caçador em Jaws, colete ingredientes para Superwitch em Flying Witches e resolva o Micropuzzle.',
+          'Suba uma torre antes da meia-noite, lance caveiras em uma pirâmide, use a matemática para enfrentar monstros ou procure os ingredientes de uma poção.',
       },
       en: {
         title: 'WEIRD COMPUTER GAMES',
         subtitle: '6 weird games · 1984',
         blurb:
-          'Climb the Tower of Terror before midnight, drop skulls from the Pyramid, wrestle monsters (do quick math!), escape the hunter in Jaws, collect ingredients for Superwitch in Flying Witches and solve the Micropuzzle.',
+          'Climb a tower before midnight, drop skulls into a pyramid, use arithmetic to wrestle monsters or gather ingredients for a potion.',
       },
     },
   },
@@ -123,13 +123,13 @@ export const MANUALS: Manual[] = [
         title: 'PROGRAMAS DE JOGOS DE HORROR',
         subtitle: 'Creepy Computer Games · 1983 (BR)',
         blurb:
-          'Tradução brasileira da Usborne. Enfrente o Pesadelo (repita os números antes que o computador vença), derrote O Mago dos Números, capture fantasmas com o Aspirador, sobreviva à Mulher-Aranha, escape do Cemitério antes da meia-noite, fuja da Casa Maluca, encontre a cruz no Labirinto Assombrado e segure a Sessão Espírita.',
+          'Oito jogos da edição brasileira de horror. Repita os números de Pesadelo, aspire fantasmas, fuja dos esqueletos no cemitério e descubra quem respondeu à sessão espírita.',
       },
       en: {
         title: 'CREEPY COMPUTER GAMES',
         subtitle: 'Horror game programs · 1983 (BR ed.)',
         blurb:
-          'Brazilian edition of the Usborne horror book. Face the Nightmare (repeat the numbers before the computer wins), beat the Number Wizard, capture ghosts with the Vacuum, survive Spider-Woman, escape the Cemetery before midnight, flee the Crazy House, find the cross in the Haunted Labyrinth and hold the Séance.',
+          'Eight games from the Brazilian horror collection. Echo numbers in Nightmare, catch ghosts with a vacuum, escape skeletons in the cemetery and identify the spirit at a séance.',
       },
     },
   },
@@ -145,13 +145,13 @@ export const MANUALS: Manual[] = [
         title: 'LIVRO DE JOGOS EM MSX',
         subtitle: 'The MSX Games Book · 1985 (BR)',
         blurb:
-          'A edição brasileira do MSX Games Book. Resolva o mistério do Marie Celeste, descubra a regra do Diga Mestre, accuse o criminoso em Eu Acuso, derrote os Klingons em Star Trek, quebre tijolos no Super Breakout, encontre a saída do Labirinto 3D antes do touro, jogue Damas, Xadrez (com save!) e Gustavus.',
+          'A edição brasileira do MSX Games Book reúne aventuras, jogos de lógica e tabuleiros. Investigue o Marie Celeste, descubra o culpado em Eu Acuso ou dispute uma partida de damas, xadrez ou Gustavus.',
       },
       en: {
         title: 'THE MSX GAMES BOOK',
         subtitle: '1985 (Brazilian edition)',
         blurb:
-          'The Brazilian edition of the MSX Games Book. Solve the Marie Celeste mystery, find the rule in Say Master, accuse the criminal in I Accuse, defeat the Klingons in Star Trek, break bricks in Super Breakout, escape the 3D Labyrinth before the bull, play Checkers, Chess (with save!) and Gustavus.',
+          'The Brazilian edition of the MSX Games Book brings together adventures, logic puzzles and board games. Investigate the Marie Celeste, find the culprit in I Accuse or play checkers, chess or Gustavus.',
       },
     },
   },
@@ -167,13 +167,13 @@ export const MANUALS: Manual[] = [
         title: 'PROGRAMAS DE JOGOS DE ESPIONAGEM',
         subtitle: 'Computer Spy Games · 1984 (BR)',
         blurb:
-          'A edição brasileira do Computer Spy Games. Memorize 9 números em Olhos de Espião, atravesse o território inimigo no Holofote, controle o Espiobot, passe no Teste para Espiões, codifique mensagens secretas, faça o Encontro Marcado (dead drop) e decifre Código Morse.',
+          'Sete desafios de espionagem da edição brasileira. Memorize números e movimentos, atravesse um terreno vigiado, troque mensagens e reconheça letras em código Morse.',
       },
       en: {
         title: 'COMPUTER SPY GAMES',
         subtitle: '1984 (Brazilian edition)',
         blurb:
-          'The Brazilian edition of Computer Spy Games. Memorize 9 numbers in Spy Eyes, cross enemy territory in the Spotlight, control the Spybot, pass the Spy Test, encode secret messages, make the Dead Drop and decode Morse code.',
+          'Seven spy challenges from the Brazilian edition. Memorize numbers and movements, cross guarded ground, exchange messages and recognize Morse code letters.',
       },
     },
   },
@@ -189,13 +189,13 @@ export const MANUALS: Manual[] = [
         title: 'APPLE LOGO',
         subtitle: 'Apple Logo II / LogoWriter · 1985',
         blurb:
-          'A linguagem de programação que ensinou uma geração a programar através de uma tartaruga. FD, BK, RT, LT, REPEAT, procedures, variáveis, recursão. Apple Logo II (1984) e LogoWriter (1985) — os dois sistemas que popularizaram Logo no Apple II. Implementei um interpretador completo com turtle rendering, REPEAT, TO/END, MAKE, IF, recursão e 5 programas de exemplo (quadrado, estrela, espiral, flor, árvore fractal).',
+          'Desenhe com a tartaruga usando comandos da linguagem Logo. Experimente os exemplos de quadrado, estrela, espiral, flor e árvore, ou escreva seus próprios procedimentos com variáveis e repetições.',
       },
       en: {
         title: 'APPLE LOGO',
         subtitle: 'Apple Logo II / LogoWriter · 1985',
         blurb:
-          'The programming language that taught a generation to code through a turtle. FD, BK, RT, LT, REPEAT, procedures, variables, recursion. Apple Logo II (1984) and LogoWriter (1985) — the two systems that popularized Logo on the Apple II. I built a full interpreter with turtle rendering, REPEAT, TO/END, MAKE, IF, recursion and 5 example programs (square, star, spiral, flower, fractal tree).',
+          'Draw with the turtle using Logo commands. Try the square, star, spiral, flower and tree examples, or write your own procedures with variables and loops.',
       },
     },
   },

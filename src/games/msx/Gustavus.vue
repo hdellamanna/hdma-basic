@@ -5,11 +5,15 @@ import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import { useAudio } from '../../composables/useAudio'
 import { useRoundTimer } from '../../composables/useRoundTimer'
+import { useTableChallenge } from './useTableChallenge'
 import CrtFrame from '../../components/CrtFrame.vue'
 
 const router = useRouter()
 const locale = useLocaleStore()
 const { sfx } = useAudio()
+const challengeNames = [['Escada', 'Staircase'], ['Corredores', 'Corridors'], ['Moldura', 'Frame']]
+const challenge = useTableChallenge('gustavus', challengeNames.length)
+const { index: challengeIndex, moves: challengeMoves, best, result: challengeResult } = challenge
 
 const SIZE = 5 // 5x5 grid of dots = 4x4 boxes
 const horiz = ref<boolean[][]>([])
@@ -21,14 +25,26 @@ const status = ref<'playing' | 'won' | 'lost'>('playing')
 const { schedule, cancel } = useRoundTimer()
 
 function start() {
+  if (edition.remastered) challenge.begin()
   cancel()
   horiz.value = Array(SIZE).fill(null).map(() => Array(SIZE - 1).fill(false))
   vert.value = Array(SIZE - 1).fill(null).map(() => Array(SIZE).fill(false))
   boxes.value = Array(SIZE - 1).fill(null).map(() => Array(SIZE - 1).fill(null))
   if (edition.remastered) {
     for (let i = 0; i < SIZE - 1; i++) {
-      horiz.value[i][i] = true
-      vert.value[i][SIZE - 1 - i] = true
+      if (challengeIndex.value === 0) {
+        horiz.value[i][i] = true
+        vert.value[i][SIZE - 1 - i] = true
+      } else if (challengeIndex.value === 1) {
+        vert.value[i][1] = true
+        vert.value[i][3] = true
+        horiz.value[2][i] = true
+      } else {
+        horiz.value[0][i] = true
+        horiz.value[SIZE - 1][i] = true
+        vert.value[i][0] = true
+        vert.value[i][SIZE - 1] = true
+      }
     }
   }
   scores.value = { P: 0, A: 0 }
@@ -48,6 +64,7 @@ function placeH(r: number, c: number) {
   if (status.value !== 'playing') return
   if (horiz.value[r][c]) return
   if (turn.value !== 'P') return
+  if (edition.remastered) challengeMoves.value++
   horiz.value[r][c] = true
   sfx.tick()
   if (!finish() && status.value === 'playing') {
@@ -60,6 +77,7 @@ function placeV(r: number, c: number) {
   if (status.value !== 'playing') return
   if (vert.value[r][c]) return
   if (turn.value !== 'P') return
+  if (edition.remastered) challengeMoves.value++
   vert.value[r][c] = true
   sfx.tick()
   if (!finish() && status.value === 'playing') {
@@ -84,6 +102,7 @@ function finish() {
   const totalBoxes = (SIZE - 1) * (SIZE - 1)
   if (scores.value.P + scores.value.A >= totalBoxes) {
     status.value = scores.value.P > scores.value.A ? 'won' : 'lost'
+    if (edition.remastered) challenge.finish(scores.value.P * 25)
     if (status.value === 'won') sfx.win(); else sfx.lose()
   }
   return made
@@ -138,18 +157,22 @@ const totalBoxes = (SIZE - 1) * (SIZE - 1)
   >
     <div v-if="horiz.length === 0" class="text-center py-6">
       <p class="text-ink-muted text-sm mb-4">
-        {{ locale.current === 'pt-BR' ? 'Dots and boxes. Conecte sem fechar quadrados. Você é P, AI é A.' : 'Dots and boxes. Connect without closing boxes. You are P, AI is A.' }}
+        {{ locale.current === 'pt-BR' ? 'Feche quadrados para pontuar e jogar de novo. Você é P e o adversário é A.' : 'Close boxes to score and play again. You are P and your opponent is A.' }}
       </p>
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
+      <div v-if="edition.remastered" class="rounded-lg border border-cyan/40 bg-surface-800 p-3">
+        <strong class="text-cyan">{{ challengeNames[challengeIndex][locale.isPt ? 0 : 1] }}</strong>
+        <p class="text-xs text-ink-muted">{{ locale.isPt ? 'Jogadas' : 'Moves' }} {{ challengeMoves }} · {{ locale.isPt ? 'Recorde' : 'Best' }} {{ best }}<span v-if="challengeResult !== null"> · {{ locale.isPt ? 'Pontos' : 'Points' }} {{ challengeResult }}</span></p>
+      </div>
       <p class="text-xs flex items-center justify-between">
         <span class="cyan-phosphor">P <span class="text-amber">{{ scores.P }}</span></span>
         <span class="text-ink-muted">/ {{ totalBoxes }}</span>
         <span class="magenta-phosphor">A <span class="text-amber">{{ scores.A }}</span></span>
       </p>
       <div class="relative bg-void-deep border border-surface-600 mx-auto p-2" style="max-width: 360px;">
-        <svg viewBox="0 0 200 200" class="w-full h-auto">
+        <svg viewBox="0 0 200 200" class="w-full h-auto" :class="{ 'salon-lines': edition.remastered }">
           <!-- Dots -->
           <g fill="#39ff14">
             <template v-for="r in SIZE" :key="`dr-${r}`">
@@ -196,7 +219,7 @@ const totalBoxes = (SIZE - 1) * (SIZE - 1)
               width="32"
               height="4"
               :fill="used ? '#ffb000' : 'transparent'"
-              class="cursor-pointer hover:fill-amber/30"
+              class="cursor-pointer hover:fill-amber/30" :stroke="edition.remastered ? 'transparent' : undefined" :stroke-width="edition.remastered ? 12 : undefined"
               role="button" :tabindex="used ? -1 : 0" :aria-disabled="used" :aria-label="'H ' + (r+1) + ',' + (c+1)"
               @keydown.enter.prevent="placeH(r,c)" @keydown.space.prevent="placeH(r,c)"
               @click="placeH(r, c)"
@@ -212,7 +235,7 @@ const totalBoxes = (SIZE - 1) * (SIZE - 1)
               width="4"
               height="32"
               :fill="used ? '#ffb000' : 'transparent'"
-              class="cursor-pointer hover:fill-amber/30"
+              class="cursor-pointer hover:fill-amber/30" :stroke="edition.remastered ? 'transparent' : undefined" :stroke-width="edition.remastered ? 12 : undefined"
               role="button" :tabindex="used ? -1 : 0" :aria-disabled="used" :aria-label="'V ' + (r+1) + ',' + (c+1)"
               @keydown.enter.prevent="placeV(r,c)" @keydown.space.prevent="placeV(r,c)"
               @click="placeV(r, c)"
@@ -220,8 +243,14 @@ const totalBoxes = (SIZE - 1) * (SIZE - 1)
           </g>
         </svg>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ VENCEU ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ PERDEU ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ VENCEU ★' : '★ YOU WIN ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ PERDEU ✕' : '✕ YOU LOST ✕' }}</p>
     </div>
   </CrtFrame>
 </template>
+
+<style scoped>
+.salon-lines { background:radial-gradient(ellipse at top,#354437,#142825); border-radius:.5rem; }
+.salon-lines [role="button"][aria-disabled="false"] { fill:#51665c; }
+.salon-lines [role="button"][aria-disabled="false"]:hover,.salon-lines [role="button"]:focus-visible { fill:#95d8c9; outline:none; }
+</style>

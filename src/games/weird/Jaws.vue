@@ -29,7 +29,10 @@ const people = ref<{ x: number; y: number; eaten: boolean }[]>([])
 const score = ref(0)
 const moves = ref(0)
 const status = ref<'playing' | 'won' | 'lost'>('playing')
-let keys = ['a', 'z', 'n', 'm'] // up, left, down, right
+const letters = ['a', 'z', 'n', 'm'] as const
+type Letter = typeof letters[number]
+const keys = ref<Letter[]>([...letters])
+const directions = [{ dx: 0, dy: -1 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 1, dy: 0 }]
 
 function start() {
   player.value = { x: 1, y: 1 }
@@ -45,29 +48,23 @@ function start() {
     const [{ x, y }] = water.splice(Math.floor(Math.random() * water.length), 1)
     people.value.push({ x, y, eaten: false })
   }
-  shuffleKeys()
+  keys.value = [...letters]
   status.value = 'playing'
 }
 
 function shuffleKeys() {
-  const arr = ['a', 'z', 'n', 'm']
+  const arr = [...keys.value]
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[arr[i], arr[j]] = [arr[j], arr[i]]
   }
-  keys = arr
+  if (arr.every((key, i) => key === keys.value[i])) arr.push(arr.shift()!)
+  keys.value = arr
 }
 
-const keyDirs = {
-  a: { dx: 0, dy: -1, name: 'a' },
-  z: { dx: -1, dy: 0, name: 'z' },
-  n: { dx: 0, dy: 1, name: 'n' },
-  m: { dx: 1, dy: 0, name: 'm' },
-}
-
-function move(dir: keyof typeof keyDirs) {
-  if (status.value !== 'playing') return
-  const d = keyDirs[dir]
+function move(key: Letter) {
+  if (status.value !== 'playing' || !people.value.length) return
+  const d = directions[keys.value.indexOf(key)]
   const nx = player.value.x + d.dx
   const ny = player.value.y + d.dy
   if (nx < 1 || nx > W - 2 || ny < 1 || ny > H - 2) return
@@ -105,7 +102,7 @@ function move(dir: keyof typeof keyDirs) {
 
 function onKey(e: KeyboardEvent) {
   const k = e.key.toLowerCase()
-  if (k in keyDirs) move(k as keyof typeof keyDirs)
+  if (!e.defaultPrevented && !e.altKey && !e.ctrlKey && !e.metaKey && letters.includes(k as Letter)) move(k as Letter)
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -124,15 +121,15 @@ function onQuit() { router.push('/') }
   >
     <div v-if="people.length === 0" class="text-center py-6">
       <p class="text-ink-muted text-sm mb-2">
-        {{ locale.current === 'pt-BR' ? 'Você é a tubarão (J). Mova com A/Z/N/M (você sabe o que cada tecla faz… por enquanto).' : 'You are the shark (J). Move with A/Z/N/M (you know what each key does… for now).' }}
+        {{ locale.current === 'pt-BR' ? 'Você é o tubarão (J). Alcance cinco banhistas (P) e evite o caçador (H).' : 'You are the shark (J). Reach five swimmers (P) and avoid the hunter (H).' }}
       </p>
-      <p class="text-cyan text-xs mb-4">Cada pessoa comida embaralha os controles!</p>
+      <p class="text-cyan text-xs mb-4">{{ locale.current === 'pt-BR' ? 'As teclas mudam a cada captura.' : 'The keys change after every catch.' }}</p>
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">EATEN <span class="text-amber">{{ score }}</span>/5</span>
-        <span class="text-ink-dim">{{ keys[0] }} {{ keys[1] }} {{ keys[2] }} {{ keys[3] }}</span>
+        <span class="text-cyan">{{ locale.current === 'pt-BR' ? 'CAPTURAS' : 'CAUGHT' }} <span class="text-amber">{{ score }}</span>/5</span>
+        <span class="text-ink-dim">↑ {{ keys[0].toUpperCase() }} · ← {{ keys[1].toUpperCase() }} · ↓ {{ keys[2].toUpperCase() }} · → {{ keys[3].toUpperCase() }}</span>
       </p>
       <div class="game-tile-map bg-void-deep p-1 border border-surface-600" :style="{ '--columns': W }">
         <template v-for="(row, y) in GRID" :key="`r-${y}`">
@@ -148,9 +145,12 @@ function onQuit() { router.push('/') }
           </div>
         </template>
       </div>
-      <p class="text-ink-dim text-xs">Cada pessoa comida embaralha os controles!</p>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ FULL BELLY ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ CAUGHT ✕</p>
+      <div v-if="status === 'playing'" class="grid grid-cols-4 gap-1">
+        <button v-for="letter in letters" :key="letter" class="arcade-btn-ghost border border-surface-600 py-2" @click="move(letter)">{{ letter.toUpperCase() }}</button>
+      </div>
+      <p class="text-ink-dim text-xs">{{ locale.current === 'pt-BR' ? 'As teclas mudam a cada captura.' : 'The keys change after every catch.' }}</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ {{ locale.current === 'pt-BR' ? 'BARRIGA CHEIA' : 'FULL BELLY' }} ★</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ {{ locale.current === 'pt-BR' ? 'CAPTURADO' : 'CAUGHT' }} ✕</p>
     </div>
   </CrtFrame>
 </template>

@@ -92,7 +92,7 @@ function onQuit() { router.push('/') }
       <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
     </div>
     <div v-else class="font-mono space-y-2">
-      <p class="text-xs text-cyan">SCORE <span class="text-amber">{{ score }}</span>/30</p>
+      <p class="text-xs text-cyan">{{ locale.isPt ? 'PONTOS' : 'SCORE' }} <span class="text-amber">{{ score }}</span>/30</p>
       <div class="border border-surface-600 bg-surface-800 p-2 h-16 flex items-center">
         <span
           class="magenta-phosphor text-shadow-neon text-2xl font-display transition-all"
@@ -103,10 +103,10 @@ function onQuit() { router.push('/') }
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="vac = (vac + 1) % 10; sfx.tick()">M ({{ vac }})</button>
-        <button class="arcade-btn arcade-btn-magenta text-[10px] py-1.5" @click="vacuum">X VACUUM</button>
+        <button class="arcade-btn arcade-btn-magenta text-[10px] py-1.5" @click="vacuum">{{ locale.isPt ? 'X ASPIRAR' : 'X VACUUM' }}</button>
       </div>
-      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ ASPIROU TUDO ★</p>
-      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">✕ SEM VIDAS ✕</p>
+      <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ ASPIROU TUDO ★' : '★ ALL GHOSTS CAUGHT ★' }}</p>
+      <p v-else-if="status === 'lost'" class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ SEM VIDAS ✕' : '✕ OUT OF LIVES ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

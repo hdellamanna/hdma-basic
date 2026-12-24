@@ -79,7 +79,7 @@ onUnmounted(() => loop.stop())
           ? 'Pouse a nave lunar. Velocidade segura: ≤ 5 m/s.'
           : 'Land the lunar module. Safe speed: ≤ 5 m/s.' }}
       </p>
-      <button class="arcade-btn arcade-btn-amber" @click="reset">▶ LAUNCH</button>
+      <button class="arcade-btn arcade-btn-amber" @click="reset">{{ locale.isPt ? '▶ LANÇAR' : '▶ LAUNCH' }}</button>
     </div>
     <div v-else class="font-mono space-y-3 text-amber">
       <!-- Altitude bar -->
@@ -105,7 +105,7 @@ onUnmounted(() => loop.stop())
       <!-- Fuel bar -->
       <div>
         <div class="flex items-center justify-between text-xs">
-          <span>FUEL</span>
+          <span>{{ locale.isPt ? 'COMBUSTÍVEL' : 'FUEL' }}</span>
           <span :class="fuel < 30 ? 'danger-phosphor' : 'text-cyan'">{{ fuel.toFixed(0) }}</span>
         </div>
         <div class="h-3 bg-void-deep border border-surface-600 overflow-hidden">
@@ -120,8 +120,8 @@ onUnmounted(() => loop.stop())
         <button class="arcade-btn arcade-btn-magenta text-[10px]" @click="setThrust(3)">3</button>
       </div>
       <div v-else class="text-center py-4">
-        <p v-if="status === 'won'" class="amber-phosphor font-display text-shadow-neon text-lg">★ TOUCHDOWN! ★</p>
-        <p v-else class="danger-phosphor font-display text-shadow-neon text-lg">✕ CRASHED ✕</p>
+        <p v-if="status === 'won'" class="amber-phosphor font-display text-shadow-neon text-lg">{{ locale.isPt ? '★ POUSO BEM-SUCEDIDO ★' : '★ TOUCHDOWN! ★' }}</p>
+        <p v-else class="danger-phosphor font-display text-shadow-neon text-lg">{{ locale.isPt ? '✕ COLISÃO ✕' : '✕ CRASHED ✕' }}</p>
       </div>
     </div>
   </CrtFrame>

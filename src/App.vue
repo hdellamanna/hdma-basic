@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, watch } from 'vue'
-import { RouterView } from 'vue-router'
+import { onMounted, onUnmounted, watchEffect } from 'vue'
+import { RouterView, useRoute } from 'vue-router'
 import { useAudio } from './composables/useAudio'
+import { GAMES } from './data/games'
+import { MANUALS } from './data/manuals'
 import TopBar from './components/TopBar.vue'
 import SiteFooter from './components/SiteFooter.vue'
 import { useLocaleStore } from './stores/locale'
 import './arcade.css'
+import './library.css'
 
 const { unlock } = useAudio()
 const locale = useLocaleStore()
@@ -20,9 +23,26 @@ function unlockOnce() {
   removeUnlockListeners()
 }
 
-watch(() => locale.current, (language) => {
-  document.documentElement.lang = language
-}, { immediate: true })
+const route = useRoute()
+watchEffect(() => {
+  const lang = locale.current
+  const pt = locale.isPt
+  const game = GAMES.find((g) => g.id === (route.params.gameId || route.params.id))
+  const titles: Record<string, string> = {
+    floor: pt ? 'Fliperama 2000' : 'Arcade 2000',
+    about: pt ? 'História' : 'History',
+    downloads: pt ? 'Manuais' : 'Manuals',
+    manual: MANUALS.find((m) => m.id === route.params.id)?.i18n[lang].title || '',
+    collection: pt ? 'Salão Remastered' : 'Remastered Hall',
+    remastered: pt ? 'Correio Lunar' : 'Lunar Courier',
+    edition: (game?.i18n[lang].title || '') + ' · Remastered',
+    play: (game?.i18n[lang].title || '') + (pt ? ' · Clássico' : ' · Classic'),
+  }
+  document.title = (titles[String(route.name)] || 'Fliperama 2000') + ' · HDMA BASIC'
+  document
+    .querySelector('link[rel=canonical]')
+    ?.setAttribute('href', 'https://basic.dellamanna.org' + route.path)
+})
 
 onMounted(() => {
   window.addEventListener('pointerdown', unlockOnce)
@@ -33,7 +53,9 @@ onUnmounted(removeUnlockListeners)
 
 <template>
   <div class="arcade-app">
-    <a href="#conteudo" class="skip-link">{{ locale.isPt ? 'Pular para o conteúdo' : 'Skip to content' }}</a>
+    <a href="#conteudo" class="skip-link">{{
+      locale.isPt ? 'Pular para o conteúdo' : 'Skip to content'
+    }}</a>
     <header><TopBar /></header>
     <main id="conteudo" tabindex="-1">
       <RouterView v-slot="{ Component, route }">

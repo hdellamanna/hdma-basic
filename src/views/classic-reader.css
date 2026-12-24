@@ -93,3 +93,21 @@
   .classic-play .crt-content { padding: .65rem; }
   .classic-play .crt-content > .flex-col:has(> [role="log"]) { height: clamp(15rem, 43dvh, 26rem); min-height: 0; }
 }
+.classic-options,.focus-key {display:flex;align-items:center;gap:.45rem;min-height:44px;font-size:.97rem}
+.classic-options {gap:1.1rem;flex-wrap:wrap}
+.focus-key {color:var(--brass)}
+.focus-key:hover{text-decoration:underline;text-underline-offset:.25em}
+.classic-other {font-size:inherit}
+.classic-play .game-toolbar{background:#153835}
+.classic-play .game-frame{border-color:#758675}
+.classic-play .game-actions button{display:inline-flex;align-items:center}
+.classic-play .game-readouts:has(> .game-frame-title:only-child){display:none}
+.classic-play .game-actions{margin-left:auto}
+.classic-tools{border-radius:.38rem}
+.classic-runner.in-focus .classic-layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"play"}
+.classic-runner.in-focus :is(.classic-path,.classic-other,.classic-tools,.manual-source,.classic-heading p){display:none}
+.in-focus .classic-heading h1 {font-size:clamp(1.4rem,4vw,2.4rem)}
+.in-focus .classic-heading{padding-block:.1rem}
+.in-focus .classic-play .crt-content > .flex-col:has(> [role=log]){height:clamp(15rem,calc(100dvh - 13rem),45rem)}
+@media(max-width:35rem){.classic-options{gap:.25rem .8rem;font-size:.9rem}.classic-tools{grid-template-columns:1fr auto}.classic-text-control span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}.classic-text-control select{color:#142f2b;font-size:1rem}.classic-text-control:before{content:"Aa";font-weight:700;font-family:var(--arcade-display);font-size:1.2rem}.classic-guide summary{max-width:55%}}
+@media(max-width:24rem){.classic-options{font-size:.86rem}.classic-text-control:before{display:none}.classic-heading .classic-other{max-width:10rem}.classic-heading .classic-options{gap:.25rem .85rem}}

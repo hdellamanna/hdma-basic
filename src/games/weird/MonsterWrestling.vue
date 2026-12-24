@@ -22,9 +22,9 @@ const status = ref<'playing' | 'won' | 'lost'>('playing')
 const showPanic = ref(false)
 const heartbeat = ref(0)
 const oxygen = ref(0)
-let timer: number | null = null
 
 function start() {
+  log.value = []
   round.value = 0
   panics.value = 0
   status.value = 'playing'
@@ -54,7 +54,7 @@ function submit() {
     sfx.powerup()
     nextRound()
   } else {
-    log.value.push(`✕ ${a} (era ${correct})`)
+    log.value.push(`✕ ${a} (${locale.isPt ? 'era' : 'answer'} ${correct})`)
     status.value = 'lost'
     sfx.lose()
   }
@@ -88,7 +88,7 @@ function submitPanic() {
     input.value = ''
     nextRound()
   } else {
-    log.value.push(`✕ ${a.toFixed(2)} (era ${correct.toFixed(2)})`)
+    log.value.push(`✕ ${a.toFixed(2)} (${locale.isPt ? 'era' : 'answer'} ${correct.toFixed(2)})`)
     status.value = 'lost'
     sfx.lose()
   }
@@ -96,10 +96,9 @@ function submitPanic() {
 
 function onKey(e: KeyboardEvent) {
   if (status.value !== 'playing') return
-  if (e.key === 'p' || e.key === 'P') panic()
-  if (e.key === 'Enter') {
-    if (showPanic.value) submitPanic()
-    else submit()
+  if (round.value > 0 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'p') {
+    e.preventDefault()
+    panic()
   }
 }
 
@@ -124,35 +123,35 @@ function onQuit() { router.push('/') }
     </div>
     <div v-else class="font-mono space-y-2">
       <p class="text-xs flex items-center justify-between">
-        <span class="text-cyan">ROUND <span class="text-amber">{{ round }}</span>/{{ maxRounds }}</span>
-        <span :class="panics >= 3 ? 'danger-phosphor' : 'text-amber'">PANICS {{ panics }}/4</span>
+        <span class="text-cyan">{{ locale.isPt ? 'RODADA' : 'ROUND' }} <span class="text-amber">{{ round }}</span>/{{ maxRounds }}</span>
+        <span :class="panics >= 3 ? 'danger-phosphor' : 'text-amber'">{{ locale.isPt ? 'PÂNICOS' : 'PANICS' }} {{ panics }}/4</span>
       </p>
       <div v-if="!showPanic" class="border border-surface-600 bg-surface-800 p-4 space-y-2 text-center">
-        <p class="text-cyan">SIZE: <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ size }}</span></p>
-        <p class="text-cyan">DISTANCE: <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ dist }}</span></p>
+        <p class="text-cyan">{{ locale.isPt ? 'TAMANHO' : 'SIZE' }} <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ size }}</span></p>
+        <p class="text-cyan">{{ locale.isPt ? 'DISTÂNCIA' : 'DISTANCE' }} <span class="amber-phosphor text-shadow-neon font-display text-2xl">{{ dist }}</span></p>
         <p class="text-ink-muted text-xs">{{ size }} × {{ dist }} = ?</p>
       </div>
       <div v-else class="border border-danger/40 bg-danger/10 p-4 space-y-2 text-center">
-        <p class="danger-phosphor text-shadow-neon font-display animate-pulse">⚠ PÂNICO</p>
-        <p class="text-cyan text-sm">HEARTBEAT: <span class="amber-phosphor text-shadow-neon font-display">{{ heartbeat }}</span></p>
-        <p class="text-cyan text-sm">OXYGEN: <span class="amber-phosphor text-shadow-neon font-display">{{ oxygen }}</span></p>
-        <p class="text-ink-muted text-xs">ADRENALIN = heartbeat / oxygen</p>
+        <p class="danger-phosphor text-shadow-neon font-display animate-pulse">{{ locale.isPt ? '⚠ PÂNICO' : '⚠ PANIC' }}</p>
+        <p class="text-cyan text-sm">{{ locale.isPt ? 'PULSO' : 'HEARTBEAT' }} <span class="amber-phosphor text-shadow-neon font-display">{{ heartbeat }}</span></p>
+        <p class="text-cyan text-sm">{{ locale.isPt ? 'OXIGÊNIO' : 'OXYGEN' }} <span class="amber-phosphor text-shadow-neon font-display">{{ oxygen }}</span></p>
+        <p class="text-ink-muted text-xs">{{ locale.isPt ? 'ADRENALINA = pulso / oxigênio' : 'ADRENALINE = heartbeat / oxygen' }}</p>
       </div>
       <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-16 text-xs space-y-0.5" />
-      <div v-if="status === 'playing'" class="flex gap-1">
+      <form v-if="status === 'playing'" class="flex flex-wrap gap-1" @submit.prevent="showPanic ? submitPanic() : submit()">
         <input
           v-model="input"
           :aria-label="showPanic ? (locale.isPt ? 'Dose de adrenalina' : 'Adrenaline dose') : (locale.isPt ? 'Produto do tamanho pela distância' : 'Product of size and distance')"
           type="number"
           step="0.01"
-          class="flex-1 bg-void-deep border border-surface-600 px-2 py-1 text-amber text-center outline-none focus:border-phosphor-green"
-          @keyup.enter="showPanic ? submitPanic() : submit()"
+          class="min-w-0 flex-1 bg-void-deep border border-surface-600 px-2 py-1 text-amber text-center outline-none focus:border-phosphor-green"
           autofocus
         />
-        <button class="arcade-btn-ghost border border-surface-600 px-2 text-[10px]" @click="panic">P</button>
-      </div>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">★ SURVIVED ★</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">✕ CRUSHED ✕</p>
+        <button type="submit" class="arcade-btn arcade-btn-amber">{{ locale.isPt ? 'Enviar' : 'Submit' }}</button>
+        <button type="button" class="arcade-btn-ghost border border-surface-600 px-2 text-[10px]" :disabled="showPanic" @click="panic">{{ locale.isPt ? 'Pânico' : 'Panic' }} (P)</button>
+      </form>
+      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ SOBREVIVEU ★' : '★ SURVIVED ★' }}</p>
+      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ ESMAGADO ✕' : '✕ CRUSHED ✕' }}</p>
     </div>
   </CrtFrame>
 </template>

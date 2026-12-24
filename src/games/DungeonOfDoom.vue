@@ -23,7 +23,7 @@ const ui = {
     'pt-BR': 'RPG procedural. Crie seu herói. Compre equipamento. Encontre o Ídolo Mágico.',
     en: 'Procedural RPG. Create your hero. Buy gear. Find the Magic Idol.',
   },
-  tradingPost: { 'pt-BR': 'TRADING POST', en: 'TRADING POST' },
+  tradingPost: { 'pt-BR': 'ENTREPOSTO', en: 'TRADING POST' },
   gold: { 'pt-BR': 'OURO', en: 'GOLD' },
   create: { 'pt-BR': 'CRIAR HERÓI', en: 'CREATE HERO' },
   roll: { 'pt-BR': 'Role os dados (clique)', en: 'Roll the dice (click)' },
@@ -40,7 +40,6 @@ const ui = {
   youDied: { 'pt-BR': 'VOCÊ MORREU', en: 'YOU DIED' },
   youWon: { 'pt-BR': '★ ÍDOLO ENCONTRADO ★', en: '★ IDOL FOUND ★' },
   found: { 'pt-BR': 'Você encontrou o Ídolo!', en: 'You found the Idol!' },
-  tooDeep: { 'pt-BR': 'Masmorra muito profunda.', en: 'Dungeon too deep.' },
   notDeep: { 'pt-BR': 'Volte para a superfície.', en: 'Return to surface.' },
   go: { 'pt-BR': 'IR', en: 'GO' },
   buy: { 'pt-BR': 'COMPRAR', en: 'BUY' },
@@ -91,7 +90,7 @@ const ITEMS = computed(() => {
     { name: { 'pt-BR': 'anel de prata', en: 'silver ring' } },
     { name: { 'pt-BR': 'rubi', en: 'ruby' } },
     { name: { 'pt-BR': 'taça', en: 'goblet' } },
-    { name: { 'pt-BR': 'íDOLO MÁGICO!', en: 'MAGIC IDOL!' } },
+    { name: { 'pt-BR': 'ÍDOLO MÁGICO!', en: 'MAGIC IDOL!' } },
   ]
 })
 
@@ -256,12 +255,7 @@ function flee() {
 
 function move(dir: 'n' | 's' | 'e' | 'w') {
   if (Math.random() < 0.7) {
-    level.value++
-    if (level.value > 5) {
-      log.value.push(ui.tooDeep[locale.current])
-      level.value = 5
-      return
-    }
+    level.value = Math.min(5, level.value + 1)
     generateRoom()
     sfx.tick()
   } else {
@@ -346,9 +340,9 @@ function onQuit() { router.push('/') }
     <!-- DUNGEON / COMBAT -->
     <div v-else-if="stage === 3 || stage === 4" class="space-y-2">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-cyan">LVL <span class="text-amber">{{ level }}</span></span>
+        <span class="text-cyan">{{ locale.isPt ? 'NÍV' : 'LVL' }} <span class="text-amber">{{ level }}</span></span>
         <span :class="hero.hp < hero.maxHp / 3 ? 'danger-phosphor' : 'text-amber'">HP {{ hero.hp }}/{{ hero.maxHp }}</span>
-        <span class="text-amber">GOLD {{ gold }}</span>
+        <span class="text-amber">{{ locale.isPt ? 'OURO' : 'GOLD' }} {{ gold }}</span>
       </div>
       <div v-if="room" class="border border-surface-600 bg-surface-800 p-3 text-amber text-sm">
         <p class="font-display text-xs mb-1">▶ {{ room.desc }}</p>
@@ -367,7 +361,7 @@ function onQuit() { router.push('/') }
       <div v-else-if="stage === 4 && currentMonster" class="space-y-1">
         <p class="text-center danger-phosphor font-display text-sm">⚔ VS {{ currentMonster.name }} (HP {{ currentMonster.hp }})</p>
         <div class="grid grid-cols-2 gap-1">
-          <button class="arcade-btn-magenta text-[10px] py-1.5" @click="combat">⚔ ATK</button>
+          <button class="arcade-btn-magenta text-[10px] py-1.5" @click="combat">{{ locale.isPt ? '⚔ ATQ' : '⚔ ATK' }}</button>
           <button class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="flee">🏃 {{ ui.flee[locale.current] }}</button>
         </div>
       </div>
@@ -376,7 +370,7 @@ function onQuit() { router.push('/') }
     <div v-else class="text-center py-8">
       <p v-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-lg mb-2">★ {{ ui.youWon[locale.current] }} ★</p>
       <p v-else class="danger-phosphor text-shadow-neon font-display text-lg mb-2">✕ {{ ui.youDied[locale.current] }} ✕</p>
-      <p class="text-ink-muted text-sm">Gold: <span class="text-amber">{{ gold }}</span></p>
+      <p class="text-ink-muted text-sm">{{ locale.isPt ? 'Ouro:' : 'Gold:' }} <span class="text-amber">{{ gold }}</span></p>
     </div>
   </CrtFrame>
 </template>

@@ -18,8 +18,8 @@ const SCOPE = 'marie-celeste'
 
 const ui = {
   intro: {
-    'pt-BR': 'O Marie Celeste jaz vazio. A tripulação desapareceu. Encontre os sobreviventes.',
-    en: 'The Marie Celeste lies empty. The crew vanished. Find the survivors.',
+    'pt-BR': 'O Marie Celeste jaz vazio. A tripulação desapareceu. Encontre a pista e volte ao convés.',
+    en: 'The Marie Celeste lies empty. The crew vanished. Find the clue and return to the deck.',
   },
   youAreIn: { 'pt-BR': 'Você está', en: 'You are' },
   youSee: { 'pt-BR': 'Você vê:', en: 'You see:' },
@@ -27,26 +27,8 @@ const ui = {
   carrying: { 'pt-BR': 'Você carrega:', en: 'You carry:' },
   prompt: { 'pt-BR': '>', en: '>' },
   helpText: {
-    'pt-BR': `Comandos (2 palavras):
-  IR [PRO|POP|BOR|BOM] (frente, ré, bombordo, estibordo)
-  PEGAR/LEVAR [objeto] / LARGAR [objeto]
-  EXAMINAR [objeto] / LER [objeto]
-  ABRIR [objeto] / FECHAR [objeto]
-  SUBIR/DESCER [corda|escada]
-  AMARRAR [objeto] / CORTAR [objeto]
-  VESTIR/CALÇAR [objeto]
-  ENTRAR deposito / SAIR deposito
-  INVENTARIO / AJUDA / SAIR`,
-    en: `Commands (2 words):
-  GO [FWD|AFT|PORT|STBD] (forward, aft, port, starboard)
-  GET/TAKE [object] / DROP [object]
-  EXAMINE/READ [object]
-  OPEN [object] / CLOSE [object]
-  CLIMB/DESCEND [rope|ladder]
-  TIE [object] / CUT [object]
-  WEAR/PUT [object]
-  ENTER hold / EXIT hold
-  INVENTORY / HELP / QUIT`,
+    'pt-BR': 'IR [saída], PEGAR, LARGAR, EXAMINAR, LER, ABRIR DEPÓSITO, INVENTÁRIO, AJUDA, SAIR. Use as saídas exibidas em cada sala.',
+    en: 'GO [exit], GET, DROP, EXAMINE, READ, OPEN HOLD, INVENTORY, HELP, QUIT. Use the exits listed in each room.',
   },
   youDied: { 'pt-BR': '*** Você morreu. ***', en: '*** You died. ***' },
   youWon: { 'pt-BR': '*** Mistério resolvido! ***', en: '*** Mystery solved! ***' },
@@ -127,6 +109,7 @@ function start() {
   obj.value.find((o) => o.id === 'bucket')!.loc = 3
   obj.value.find((o) => o.id === 'key')!.loc = 4
   obj.value.find((o) => o.id === 'mop')!.loc = 5
+  obj.value.find((o) => o.id === 'ticket')!.loc = 3
   room.value = 2
   sfx.start()
   look()
@@ -134,7 +117,7 @@ function start() {
 
 function move(dir: string) {
   const map: Record<string, string> = {
-    pro: 'fwd', fwd: 'fwd', frente: 'fwd',
+    pro: 'fwd', fwd: 'fwd', frente: 'fwd', forward: 'fwd',
     pop: 'aft', aft: 'aft', re: 'aft', 'ré': 'aft',
     bor: 'port', port: 'port', bombordo: 'port',
     bom: 'stbd', stbd: 'stbd', estibordo: 'stbd',
@@ -162,6 +145,7 @@ function move(dir: string) {
 }
 
 function getItem(name: string) {
+  if (!name) { look(); return }
   const o = obj.value.find((oo) => oo.name[locale.current].toLowerCase().includes(name) || name.includes(oo.name[locale.current].toLowerCase()))
   if (!o) {
     log.value.push(locale.current === 'pt-BR' ? 'Não há esse aqui' : 'Not here')
@@ -177,6 +161,7 @@ function getItem(name: string) {
 }
 
 function dropItem(name: string) {
+  if (!name) { look(); return }
   const o = obj.value.find((oo) => oo.name[locale.current].toLowerCase().includes(name))
   if (!o || !o.carried) {
     log.value.push(locale.current === 'pt-BR' ? 'Não tem isso' : 'Don\'t have it')
@@ -187,6 +172,7 @@ function dropItem(name: string) {
 }
 
 function examineItem(name: string) {
+  if (!name) { look(); return }
   const o = obj.value.find((oo) => oo.name[locale.current].toLowerCase().includes(name))
   if (!o || (o.loc !== room.value && !o.carried)) {
     log.value.push(locale.current === 'pt-BR' ? 'Não vê isso' : 'Don\'t see it')
@@ -201,7 +187,7 @@ function examineItem(name: string) {
 }
 
 function openItem(name: string) {
-  if (name.includes('deposito') || name.includes('hold')) {
+  if (name.includes('depósito') || name.includes('deposito') || name.includes('hold')) {
     if (obj.value.find((o) => o.id === 'key')?.carried) {
       holdLocked.value = false
       log.value.push(locale.current === 'pt-BR' ? 'Abriu o depósito.' : 'Opened the hold.')
@@ -225,15 +211,15 @@ function parse(text: string) {
     pro: 'go', pop: 'go', bor: 'go', bom: 'go', fwd: 'go', aft: 'go', port: 'go', stbd: 'go', c: 'go', u: 'go', d: 'go', b: 'go', subir: 'go', descer: 'go',
     n: 'go', s: 'go', e: 'go', o: 'go', l: 'go',
   }
-  if (verbsDir[verb] === 'go') {
-    move(verb)
+  if (verbsDir[verb] === 'go' || ['forward','aft','up','down','in','out','frente','ré','cima','baixo','dentro','fora'].includes(verb)) {
+    move(verb === 'ir' || verb === 'go' ? noun : verb)
     return
   }
   if (verb === 'pegar' || verb === 'levar' || verb === 'carregar' || verb === 'get' || verb === 'take' || verb === 'grab') { getItem(noun); return }
   if (verb === 'largar' || verb === 'soltar' || verb === 'drop') { dropItem(noun); return }
   if (verb === 'examinar' || verb === 'ler' || verb === 'ver' || verb === 'examine' || verb === 'read' || verb === 'look') { examineItem(noun); return }
   if (verb === 'abrir' || verb === 'open') { openItem(noun); return }
-  if (verb === 'inventario' || verb === 'inv' || verb === 'inventory' || verb === 'i') {
+  if (verb === 'inventário' || verb === 'inventario' || verb === 'inv' || verb === 'inventory' || verb === 'i') {
     const carried = obj.value.filter((o) => o.carried)
     if (carried.length === 0) log.value.push(locale.current === 'pt-BR' ? 'Mãos vazias.' : 'Empty hands.')
     else log.value.push(`${ui.carrying[locale.current]} ${carried.map((o) => o.name[locale.current]).join(', ')}`)
@@ -247,19 +233,19 @@ function parse(text: string) {
     router.push('/')
     return
   }
-  // Win: if at deck and have key + ticket read
-  if (room.value === 2 && obj.value.find((o) => o.id === 'ticket')?.carried && !holdLocked.value) {
-    status.value = 'won'
-    sfx.win()
-    log.value.push(ui.youWon[locale.current])
-    return
-  }
   log.value.push(locale.current === 'pt-BR' ? 'Não entendi. AJUDA.' : 'Didn\'t understand. HELP.')
 }
 
 function submit() {
   parse(input.value)
   input.value = ''
+  // Win: if at deck and have key + ticket read
+  if (status.value === 'playing' && room.value === 2 && obj.value.find((o) => o.id === 'ticket')?.carried && !holdLocked.value) {
+    status.value = 'won'
+    sfx.win()
+    log.value.push(ui.youWon[locale.current])
+    return
+  }
 }
 
 const kb = useKeyboard(SCOPE)
@@ -291,7 +277,7 @@ function onQuit() { router.push('/') }
           v-model="input"
           :aria-label="locale.isPt ? 'Comando da aventura' : 'Adventure command'"
           class="flex-1 bg-transparent border-none outline-none text-amber font-mono placeholder-ink-dim"
-          :placeholder="locale.current === 'pt-BR' ? 'IR NORTE  /  PEGAR CHAVE  /  EXAMINAR BILHETE' : 'GO NORTH  /  GET KEY  /  EXAMINE NOTE'"
+          :placeholder="locale.current === 'pt-BR' ? 'IR FRENTE  /  PEGAR CHAVE  /  EXAMINAR BILHETE' : 'GO FORWARD  /  GET KEY  /  EXAMINE NOTE'"
           autofocus
           autocomplete="off"
           spellcheck="false"
