@@ -1,129 +1,308 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocaleStore } from '../../stores/locale'
 import GameLog from '../../components/GameLog.vue'
-import { useAudio } from '../../composables/useAudio'
 import CrtFrame from '../../components/CrtFrame.vue'
+import SpiritMessage from './SpiritMessage.vue'
+import { useAudio } from '../../composables/useAudio'
 
 const router = useRouter()
 const locale = useLocaleStore()
 const { sfx } = useAudio()
-
-interface Spirit {
-  name: string
-  era: 'past' | 'present' | 'future'
-  place: 'home' | 'travel' | 'famous'
-  gender: 'm' | 'f'
-  alive: boolean
-  namePool: Record<string, string>
-}
-
-const SPIRITS = computed(() => {
-  const r = locale.current
-  return [
-    { name: r === 'pt-BR' ? 'Napoleão' : 'Napoleon', era: 'past', place: 'famous', gender: 'm' },
-    { name: r === 'pt-BR' ? 'Cleópatra' : 'Cleopatra', era: 'past', place: 'famous', gender: 'f' },
-    { name: r === 'pt-BR' ? 'Sua avó' : 'Your grandmother', era: 'past', place: 'home', gender: 'f' },
-    { name: r === 'pt-BR' ? 'Albert Einstein' : 'Albert Einstein', era: 'past', place: 'famous', gender: 'm' },
-    { name: r === 'pt-BR' ? 'Seu vizinho' : 'Your neighbor', era: 'present', place: 'home', gender: 'm' },
-    { name: r === 'pt-BR' ? 'A princesa Diana' : 'Princess Diana', era: 'past', place: 'famous', gender: 'f' },
-    { name: r === 'pt-BR' ? 'Um astronauta' : 'An astronaut', era: 'future', place: 'travel', gender: 'm' },
-    { name: r === 'pt-BR' ? 'Marie Curie' : 'Marie Curie', era: 'past', place: 'famous', gender: 'f' },
-  ]
-})
-
-const target = ref<typeof SPIRITS.value[number] | null>(null)
-const guesses = ref<{ q: string; a: string }[]>([])
-const tries = ref(0)
-const log = ref<string[]>([])
+const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
+const names = [
+  ['Napoleão', 'Napoleon'],
+  ['Cleópatra', 'Cleopatra'],
+  ['Sua avó', 'Your grandmother'],
+  ['Albert Einstein', 'Albert Einstein'],
+  ['Seu vizinho', 'Your neighbor'],
+  ['Princesa Diana', 'Princess Diana'],
+  ['Um astronauta', 'An astronaut'],
+  ['Marie Curie', 'Marie Curie'],
+]
+// A stable index keeps the same identity when the language changes.
+// Each person has a unique combination of answers.
+const clues = [
+  { pt: 'Passado', en: 'Past', words: ['passado', 'past'], yes: [0, 1, 2, 3, 5, 7] },
+  { pt: 'Presente', en: 'Present', words: ['presente', 'present'], yes: [4] },
+  { pt: 'Futuro', en: 'Future', words: ['futuro', 'future'], yes: [6] },
+  {
+    pt: 'Mulher',
+    en: 'Woman',
+    words: ['mulher', 'feminino', 'woman', 'female'],
+    yes: [1, 2, 5, 7],
+  },
+  { pt: 'Homem', en: 'Man', words: ['homem', 'masculino', 'man', 'male'], yes: [0, 3, 4, 6] },
+  { pt: 'De casa', en: 'Home', words: ['casa', 'home', 'familia', 'family'], yes: [2, 4] },
+  {
+    pt: 'Famoso',
+    en: 'Famous',
+    words: ['famoso', 'famosa', 'celebre', 'famous'],
+    yes: [0, 1, 3, 5, 7],
+  },
+  {
+    pt: 'Cientista',
+    en: 'Scientist',
+    words: ['ciencia', 'cientista', 'science', 'scientist'],
+    yes: [3, 7],
+  },
+  { pt: 'Egito', en: 'Egypt', words: ['egito', 'egypt', 'egipcia', 'egyptian'], yes: [1] },
+  {
+    pt: 'Viajante',
+    en: 'Traveller',
+    words: ['viajou', 'viagem', 'viajante', 'traveller', 'traveler', 'travel'],
+    yes: [6],
+  },
+]
+const mode = ref<'intro' | 'identity' | 'message'>('intro')
 const status = ref<'playing' | 'won' | 'lost'>('playing')
-const input = ref('')
-
-function start() {
-  target.value = SPIRITS.value[Math.floor(Math.random() * SPIRITS.value.length)]
-  guesses.value = []
-  tries.value = 7
-  log.value = [locale.current === 'pt-BR' ? 'Espírito presente! Faça 7 perguntas sim/não.' : 'A spirit is present! Ask 7 yes/no questions.']
+const target = ref(-1),
+  tries = ref(7),
+  input = ref(''),
+  restartKey = ref(0)
+const questions = ref<number[]>([])
+const notice = ref<'other' | 'wrong' | 'repeated' | 'unknown' | ''>('')
+const name = (id: number) => names[id][locale.isPt ? 0 : 1]
+const log = computed(() =>
+  questions.value.map((i) => {
+    const clue = clues[i]
+    return (
+      tr(clue.pt, clue.en) +
+      '? → ' +
+      (clue.yes.includes(target.value) ? tr('SIM', 'YES') : tr('NÃO', 'NO'))
+    )
+  }),
+)
+function start(next: 'identity' | 'message' = 'identity') {
+  mode.value = next
+  restartKey.value++
   status.value = 'playing'
+  target.value = Math.floor(Math.random() * names.length)
+  questions.value = []
+  tries.value = 7
   input.value = ''
+  notice.value = ''
 }
-
-function ask() {
-  if (status.value !== 'playing' || !target.value) return
-  const q = input.value.toLowerCase().trim()
-  if (!q) return
-  let ans = ''
-  if (q.includes('passado') || q.includes('past')) ans = target.value.era === 'past' ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else if (q.includes('presente') || q.includes('present') || q.includes('futuro') || q.includes('future')) ans = target.value.era === (q.includes('future') || q.includes('futuro') ? 'future' : 'present') ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else if (q.includes('casa') || q.includes('home')) ans = target.value.place === 'home' ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else if (q.includes('viajou') || q.includes('travel') || q.includes('viajou') || q.includes('viajou muito') || q.includes('famous') || q.includes('famoso') || q.includes('célebre')) ans = target.value.place === 'travel' || target.value.place === 'famous' ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else if (q.includes('mulher') || q.includes('woman') || q.includes('female')) ans = target.value.gender === 'f' ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else if (q.includes('homem') || q.includes('man') || q.includes('male')) ans = target.value.gender === 'm' ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
-  else {
-    ans = Math.random() < 0.5 ? (locale.current === 'pt-BR' ? 'SIM' : 'YES') : (locale.current === 'pt-BR' ? 'NÃO' : 'NO')
+function menu() {
+  mode.value = 'intro'
+  status.value = 'playing'
+}
+watch(() => locale.current, () => {
+  const selected = identify(input.value)
+  if (selected >= 0) input.value = name(selected)
+})
+function restart() {
+  start(mode.value === 'message' ? 'message' : 'identity')
+}
+function finish(result: 'won' | 'lost') {
+  status.value = result
+  if (result === 'won') sfx.win()
+  else sfx.lose()
+}
+function normalize(s: string) {
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z ]/g, ' ')
+    .trim()
+    .replace(/^(a |o |um |uma |your |the |sua |seu |an )/, '')
+}
+function query(index: number) {
+  if (status.value !== 'playing' || tries.value <= 1) return
+  if (questions.value.includes(index)) {
+    notice.value = 'repeated'
+    return
   }
-  log.value.push(`▶ ${q} → ${ans}`)
+  questions.value.push(index)
   tries.value--
-  if (tries.value <= 0) {
-    status.value = 'lost'
-    sfx.lose()
-  }
   input.value = ''
+  notice.value = ''
   sfx.type()
 }
-
-function accuse() {
-  if (status.value !== 'playing' || !target.value) return
-  const g = input.value.trim().toLowerCase()
-  if (g === target.value.name.toLowerCase()) {
-    status.value = 'won'
-    sfx.win()
-    log.value.push(`★ ${target.value.name}`)
-  } else {
-    log.value.push(locale.current === 'pt-BR' ? '✗ Não é esse' : '✗ Wrong one')
-    tries.value--
-    if (tries.value <= 0) {
-      status.value = 'lost'
-      sfx.lose()
-    }
+function identify(value: string) {
+  const guess = normalize(value)
+  if (!guess) return -1
+  return names.findIndex((pair) => pair.some((n) => normalize(n) === guess))
+}
+function ask() {
+  if (status.value !== 'playing' || !input.value.trim()) return
+  if (identify(input.value) >= 0 || tries.value === 1) {
+    accuse()
+    return
   }
+  const terms = normalize(input.value).split(/\s+/)
+  const matches = clues
+    .map((c, i) => (c.words.some((word) => terms.includes(word)) ? i : -1))
+    .filter((i) => i >= 0)
+  if (matches.length !== 1) {
+    notice.value = 'other'
+    return
+  }
+  query(matches[0])
+}
+function accuse() {
+  if (status.value !== 'playing' || !input.value.trim()) return
+  const id = identify(input.value)
+  if (id < 0) {
+    notice.value = 'unknown'
+    return
+  }
+  if (id === target.value) finish('won')
+  else if (!--tries.value) finish('lost')
+  else notice.value = 'wrong'
   input.value = ''
 }
-
-function onQuit() { router.push('/') }
 </script>
-
 <template>
   <CrtFrame
     :status="status"
-    :title="locale.current === 'pt-BR' ? 'SESSÃO ESPÍRITA' : 'SÉANCE'"
-    @restart="start"
-    @quit="onQuit"
+    :title="tr('SESSÃO ESPÍRITA', 'SÉANCE')"
+    @restart="restart"
+    @quit="router.push('/')"
   >
-    <div v-if="tries === 0 && log.length === 0 && status === 'playing'" class="text-center py-6">
-      <p class="text-ink-muted text-sm mb-2">
-        {{ locale.current === 'pt-BR' ? 'Faça perguntas (passado? famoso? mulher?) e acuse em 7 perguntas.' : 'Ask questions (past? famous? female?) and accuse in 7.' }}
+    <div v-if="mode === 'intro'" class="modes">
+      <p>
+        {{
+          tr(
+            'Uma estrela percorre o alfabeto. Qual mensagem vem do além?',
+            'A star moves around the alphabet. What message comes from beyond?',
+          )
+        }}
       </p>
-      <button class="arcade-btn arcade-btn-amber" @click="start">▶ START</button>
+      <button class="arcade-btn arcade-btn-amber" @click="start('message')">
+        {{ tr('Seguir a estrela', 'Follow the star') }}
+      </button>
+      <button class="arcade-btn" @click="start('identity')">
+        {{ tr('Descobrir o espírito', 'Identify a spirit') }}
+      </button>
     </div>
-    <div v-else class="font-mono space-y-2">
-      <p class="text-cyan text-xs">{{ locale.isPt ? 'TENTATIVAS' : 'TRIES' }} <span :class="tries < 3 ? 'danger-phosphor' : 'text-amber'">{{ tries }}</span></p>
-      <GameLog :entries="log" class="border border-surface-600 bg-surface-800 p-2 h-32 text-xs space-y-0.5" />
-      <form v-if="status === 'playing'" class="space-y-1" @submit.prevent="ask">
-        <input
-          v-model="input"
-          :aria-label="locale.isPt ? 'Pergunta ou nome' : 'Question or name'"
-          :placeholder="locale.current === 'pt-BR' ? 'pergunta (ou nome)' : 'question (or name)'"
-          class="flex-1 bg-void-deep border border-surface-600 px-2 py-1 text-amber outline-none focus:border-phosphor-green w-full"
-        />
-        <div class="grid grid-cols-2 gap-1">
-          <button type="button" class="arcade-btn-ghost border border-surface-600 text-[10px] py-1.5" @click="ask">{{ locale.current === 'pt-BR' ? 'PERGUNTAR' : 'ASK' }}</button>
-          <button type="button" class="arcade-btn arcade-btn-magenta text-[10px] py-1.5" @click="accuse">{{ locale.current === 'pt-BR' ? 'ACUSAR' : 'ACCUSE' }}</button>
+    <SpiritMessage v-else-if="mode === 'message'" :key="restartKey" @finish="finish" />
+    <div v-else class="questions">
+      <p>{{ tr('Tentativas', 'Attempts') }} · {{ tries }} / 7</p>
+      <GameLog v-if="log.length" :entries="log" class="max-h-36 font-mono" />
+      <template v-if="status === 'playing'">
+        <p>
+          {{
+            tries === 1
+              ? tr('Última tentativa. Escolha um nome.', 'Last attempt. Choose a name.')
+              : tr(
+                  'Pergunte sobre uma pista ou escolha um nome. Cada ação usa uma tentativa.',
+                  'Ask about one clue or pick a name. Each action costs one attempt.',
+                )
+          }}
+        </p>
+        <div class="choices" v-if="tries > 1">
+          <button
+            class="arcade-btn"
+            v-for="(clue, i) in clues"
+            :key="i"
+            :disabled="questions.includes(i)"
+            @click="query(i)"
+          >
+            {{ tr(clue.pt, clue.en) }}?
+          </button>
         </div>
-      </form>
-      <p v-else-if="status === 'won'" class="amber-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '★ IDENTIFICADO ★' : '★ IDENTIFIED ★' }}</p>
-      <p v-else class="danger-phosphor text-shadow-neon font-display text-center">{{ locale.isPt ? '✕ PERDEU O CONTATO ✕' : '✕ CONTACT LOST ✕' }}</p>
+        <label
+          >{{ tr('Quem está aqui?', 'Who is here?') }}
+          <select v-model="input">
+            <option value="">{{ tr('Escolha um nome', 'Choose a name') }}</option>
+            <option v-for="(_, i) in names" :key="i" :value="name(i)">{{ name(i) }}</option>
+          </select>
+        </label>
+        <form @submit.prevent="ask">
+          <input
+            v-model="input"
+            :aria-label="tr('Pergunta ou nome', 'Question or name')"
+            :placeholder="tr('Digite uma pista ou nome', 'Type a clue or name')"
+            autocomplete="off"
+          />
+          <button class="arcade-btn arcade-btn-amber" :disabled="!input.trim()">
+            {{
+              identify(input) >= 0 || tries === 1
+                ? tr('Confirmar', 'Confirm')
+                : tr('Perguntar', 'Ask')
+            }}
+          </button>
+        </form>
+        <p role="status">
+          {{
+            notice === 'other'
+              ? tr(
+                  'Use uma das pistas acima por vez.',
+                  'Use one of the clues above at a time.',
+                )
+              : notice === 'repeated'
+                ? tr('Pista já consultada.', 'Already answered.')
+                : notice === 'unknown'
+                  ? tr('Escolha um nome da lista.', 'Pick a name from the list.')
+                  : notice === 'wrong'
+                    ? tr('Esse não é o espírito.', 'That is not the spirit.')
+                    : ''
+          }}
+        </p>
+      </template>
+      <p v-else role="status">
+        {{
+          status === 'won'
+            ? tr('Você identificou o espírito', 'You identified the spirit')
+            : tr('Contato perdido', 'Contact lost')
+        }}
+        · {{ name(target) }}
+      </p>
+    </div>
+    <div class="round-actions" v-if="mode !== 'intro'">
+      <button
+        class="arcade-btn arcade-btn-amber"
+        v-if="status !== 'playing'"
+        @click="restart"
+      >
+        {{ tr('Jogar de novo', 'Play again') }}
+      </button>
+      <button
+        class="arcade-btn"
+        @click="menu"
+      >
+        {{ tr('Trocar de jogo', 'Switch game') }}
+      </button>
     </div>
   </CrtFrame>
 </template>
+<style scoped>
+.modes,
+.questions {
+  display: grid;
+  gap: 0.85rem;
+}
+.modes {
+  justify-items: center;
+  text-align: center;
+  padding-block: 1rem;
+}
+.choices,
+.round-actions,
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.round-actions {
+  justify-content: center;
+  margin-top: 1rem;
+}
+form input {
+  flex: 1 1 12rem;
+}
+select {
+  display: block;
+  background: #102520;
+  color: #f3e9d2;
+  margin-top: 0.3rem;
+  padding: 0.45rem;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid #708471;
+  border-radius: 0.3rem;
+}
+</style>
