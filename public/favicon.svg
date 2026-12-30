@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#050507"/>
-  <rect x="3" y="6" width="26" height="18" rx="2" fill="#0a1a08" stroke="#39ff14" stroke-width="1"/>
-  <text x="16" y="20" text-anchor="middle" font-family="monospace" font-size="14" font-weight="700" fill="#39ff14">M</text>
-  <rect x="10" y="26" width="12" height="3" fill="#26262e"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Nexus · Della Manna"><title>Nexus · Della Manna</title><rect width="64" height="64" rx="12" fill="#081f20"/><g fill="#efbd72"><path d="M6 46V18L32 3l8 4.6-26 15v28zM58 18v28L32 61l-8-4.6 26-15v-28z"/><path fill="#fff1ce" d="m17 25 7-4 23 18-7 4zM18 32l7 5.5V51l-7 4zM46 32l-7-5.5V13l7-4z"/><path fill="#ff8560" d="m28 18 4-5 4 5-4 5zm0 28 4-5 4 5-4 5z"/></g></svg>

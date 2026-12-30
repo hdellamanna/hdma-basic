@@ -38,7 +38,7 @@ watchEffect(() => {
     edition: (game?.i18n[lang].title || '') + ' · Remastered',
     play: (game?.i18n[lang].title || '') + (pt ? ' · Clássico' : ' · Classic'),
   }
-  document.title = (titles[String(route.name)] || 'Fliperama 2000') + ' · HDMA BASIC'
+  document.title = (titles[String(route.name)] || 'Fliperama 2000') + ' — Nexus · Della Manna :: BASIC'
   document
     .querySelector('link[rel=canonical]')
     ?.setAttribute('href', 'https://basic.dellamanna.org' + route.path)
