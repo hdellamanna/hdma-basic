@@ -7,7 +7,7 @@ const locale = useLocaleStore()
 <template>
   <footer class="arcade-footer" @keydown.stop @keyup.stop>
     <div>
-      <a href="https://dellamanna.org/">Della Manna <ArcadeIcon name="arrow" /></a>
+      <a href="https://dellamanna.org/">Nexus · Della Manna <ArcadeIcon name="arrow" /></a>
       <p>{{ t('copyright', locale.current) }}</p>
       <RouterLink to="/about">{{ locale.isPt ? 'Créditos' : 'Credits' }}</RouterLink>
     </div>

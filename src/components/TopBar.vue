@@ -16,20 +16,8 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
     @keyup.stop
   >
     <RouterLink to="/" class="arcade-wordmark">
-      <svg
-        viewBox="0 0 44 42"
-        width="42"
-        height="40"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        aria-hidden="true"
-      >
-        <path d="M3 33Q1 13 21 2Q41 13 39 33L21 40ZM7 31Q7 16 21 7Q35 16 35 31L21 36Z" />
-        <circle cx="21" cy="16.5" r="4.5" fill="#f07350" />
-        <path d="M21 21v6m-7-1h14l2 4-9 2-9-2zM2 18l5 3M40 18l-5 3" />
-      </svg>
-      HDMA <span>BASIC</span>
+      <img src="/nexus.svg" width="44" height="44" alt="" />
+      <span class="nexus-name">Nexus · Della Manna <b>:: BASIC</b></span>
     </RouterLink>
     <div class="arcade-nav-links">
       <RouterLink
