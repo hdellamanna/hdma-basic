@@ -59,11 +59,11 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
           :key="language"
           type="button"
           :lang="language"
-          :aria-label="language === 'en' ? 'EN · English' : 'PT · Português do Brasil'"
+          :aria-label="language === 'en' ? 'EN · English' : 'PT-BR · Português do Brasil'"
           :aria-pressed="locale.current === language"
           @click="locale.set(language)"
         >
-          {{ language === 'en' ? 'EN' : 'PT' }}
+          {{ language === 'en' ? 'EN' : 'PT-BR' }}
         </button>
       </div>
     </div>

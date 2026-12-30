@@ -725,3 +725,14 @@
     }
   }
 }
+
+.arcade-languages button[lang='pt-BR'] {
+  width: 3.35rem;
+  font-size: 0.83rem;
+}
+@media (max-width: 22rem) {
+  .arcade-languages button[lang='pt-BR'] {
+    width: 2.95rem;
+    font-size: 0.76rem;
+  }
+}
