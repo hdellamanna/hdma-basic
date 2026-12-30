@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { GAMES } from '../data/games'
 import { useLocaleStore } from '../stores/locale'
 import ArcadeIcon from '../components/ArcadeIcon.vue'
@@ -8,6 +8,7 @@ import MarqueePosters from '../components/MarqueePosters.vue'
 import { pavilionSizes, pavilionSrcset, mobileMedia, mobileImage } from '../data/pavilion'
 const locale = useLocaleStore()
 const router = useRouter()
+const route = useRoute()
 const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
 const games = GAMES.filter((game) => game.manualId !== 'apple-logo')
 function shuffle() {
@@ -72,7 +73,7 @@ function shuffle() {
             }}
           </p>
           <div class="floor-actions">
-            <RouterLink to="/#classicos" class="start-key"
+            <RouterLink :to="{ path: '/', hash: '#classicos', query: route.name === 'floor' ? route.query : {} }" class="start-key"
               ><ArcadeIcon name="play" />{{
                 tr('Escolher jogo', 'Choose a game')
               }}</RouterLink
@@ -85,16 +86,17 @@ function shuffle() {
       </div>
     </section>
     <div class="reading-room">
-      <section class="featured" aria-labelledby="featured-games">
-        <div class="room-heading">
-          <h2 id="featured-games">{{ tr('Em destaque', 'Featured games') }}</h2>
-          <RouterLink to="/remasters"
-            >{{ tr('Ver remasters', 'All remasters') }} <ArcadeIcon name="arrow"
-          /></RouterLink>
-        </div>
-        <MarqueePosters />
-      </section>
-      <GameLibrary />
+      <GameLibrary>
+        <section class="featured" aria-labelledby="featured-games">
+          <div class="room-heading">
+            <h2 id="featured-games">{{ tr('Em destaque', 'Featured games') }}</h2>
+            <RouterLink to="/remasters"
+              >{{ tr('Ver remasters', 'All remasters') }} <ArcadeIcon name="arrow"
+            /></RouterLink>
+          </div>
+          <MarqueePosters />
+        </section>
+      </GameLibrary>
     </div>
   </div>
 </template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { GAMES } from '../data/games'
 import { MANUALS } from '../data/manuals'
@@ -12,6 +12,21 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
 const router = useRouter()
 const route = useRoute()
 const search = ref<HTMLInputElement>()
+const shortcut = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
+const favoriteFilter = ref<HTMLButtonElement>()
+const more = ref<HTMLButtonElement>()
+function focusSearch(event: KeyboardEvent) {
+  if (!search.value || event.defaultPrevented || event.altKey || event.isComposing) return
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault()
+    search.value.focus()
+    search.value.select()
+    search.value.scrollIntoView({ block: 'center' })
+  }
+}
+onMounted(() => window.addEventListener('keydown', focusSearch))
+onUnmounted(() => window.removeEventListener('keydown', focusSearch))
+
 const key = 'hdma:favorites:v1'
 const favorites = ref(new Set<string>())
 try {
@@ -22,8 +37,18 @@ try {
   /* Always allow a private, temporary list. */
 }
 function toggle(id: string) {
+  const previousIndex = onlyFavorites.value
+    ? matches.value.findIndex(({ game }) => game.id === id) : -1
   if (favorites.value.has(id)) favorites.value.delete(id)
   else favorites.value.add(id)
+  if (onlyFavorites.value && !favorites.value.has(id)) {
+    nextTick(() => {
+      const filter = favoriteFilter.value
+      const stars = filter?.closest('.library')?.querySelectorAll<HTMLButtonElement>('.save-game')
+      if (stars?.length) stars[Math.min(previousIndex, stars.length - 1)]?.focus()
+      else filter?.focus()
+    })
+  }
   try {
     localStorage.setItem(key, JSON.stringify([...favorites.value]))
   } catch {
@@ -63,6 +88,13 @@ const entries = GAMES.filter((g) => !props.manual || g.manualId === props.manual
 const query = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const onlyFavorites = ref(route.query.f === '1')
 const selected = ref(MANUALS.find((m) => m.id === route.query.book)?.id || '')
+const showAll = ref(route.query.all === '1')
+watch(() => route.query, (current) => {
+  query.value = typeof current.q === 'string' ? current.q : ''
+  onlyFavorites.value = current.f === '1'
+  selected.value = MANUALS.find((book) => book.id === current.book)?.id || ''
+  showAll.value = current.all === '1'
+})
 function update() {
   void router.replace({
     path: route.path,
@@ -83,11 +115,28 @@ function toggleFavorites() {
 function toggleAll() {
   showAll.value = !showAll.value
   update()
+  nextTick(() => {
+    const list = more.value?.closest('.library')
+    if (!list) return
+    if (!showAll.value) {
+      more.value?.focus()
+      more.value?.scrollIntoView({ block: 'nearest' })
+      return
+    }
+    const first = list.querySelectorAll<HTMLButtonElement>('.save-game')[visible.value.length]
+    first?.focus({ preventScroll: true })
+    first?.closest('li')?.scrollIntoView({ block: 'center' })
+  })
 }
 function clear() {
   query.value = ''
   onlyFavorites.value = false
   selected.value = ''
+  update()
+  search.value?.focus()
+}
+function clearText() {
+  query.value = ''
   update()
   search.value?.focus()
 }
@@ -108,7 +157,6 @@ const visible = computed(() =>
     ? matches.value
     : matches.value.slice(0, 8),
 )
-const showAll = ref(route.query.all === '1')
 const extraKeys: Record<string, string> = {
   'space-mines': 'astron',
   gustavus: 'vitral',
@@ -140,18 +188,8 @@ const level = (n: number) =>
 </script>
 <template>
   <section id="classicos" class="library" tabindex="-1" aria-labelledby="library-title">
-    <div class="room-heading">
-      <h2 id="library-title">
-        {{
-          manual ? tr('Neste volume', 'In this volume') : tr('Todos os jogos', 'All games')
-        }}
-      </h2>
-      <RouterLink v-if="!manual" to="/downloads"
-        ><ArcadeIcon name="book" />{{ tr('Biblioteca', 'Library') }}</RouterLink
-      >
-    </div>
     <div v-if="entries.length > 1" class="shelf-tools">
-      <label class="search-box"
+      <div class="search-box"
         ><ArcadeIcon name="search" /><input
           ref="search"
           v-model="query"
@@ -159,8 +197,16 @@ const level = (n: number) =>
           :aria-label="tr('Buscar jogo ou manual', 'Search games or manuals')"
           :placeholder="tr('Buscar jogo ou manual', 'Search games or manuals')"
           maxlength="120"
+          autocomplete="off"
+          enterkeyhint="search"
+          aria-keyshortcuts="Control+k Meta+k"
+          @keydown.esc.prevent="clearText"
           @input="update"
-      /></label>
+      />
+        <button v-if="query" type="button" class="erase-query" @click="clearText"
+          :aria-label="tr('Limpar busca', 'Clear search')"><ArcadeIcon name="close" /></button>
+        <kbd v-else aria-hidden="true">{{ shortcut }}</kbd>
+      </div>
       <select
         v-if="!manual"
         v-model="selected"
@@ -173,13 +219,27 @@ const level = (n: number) =>
         </option>
       </select>
       <button
+        ref="favoriteFilter"
         class="fav-filter"
         type="button"
         :aria-pressed="onlyFavorites"
         @click="toggleFavorites"
       >
-        <ArcadeIcon name="star" />{{ tr('Favoritos', 'Favorites') }}
+        <ArcadeIcon name="star" />{{ tr('Favoritos', 'Favorites') }}<span v-if="favorites.size" class="fav-total">{{ favorites.size }}</span>
       </button>
+    </div>
+    <div class="marquee" v-if="!filtered && $slots.default">
+      <slot />
+    </div>
+    <div class="room-heading">
+      <h2 id="library-title">
+        {{
+          manual ? tr('Neste volume', 'In this volume') : tr('Todos os jogos', 'All games')
+        }}
+      </h2>
+      <RouterLink v-if="!manual" to="/downloads"
+        ><ArcadeIcon name="book" />{{ tr('Biblioteca', 'Library') }}</RouterLink
+      >
     </div>
     <div v-if="filtered" class="result-status">
       <p role="status">
@@ -241,7 +301,14 @@ const level = (n: number) =>
           </button>
           <div class="game-info">
             <strong>{{ game.i18n[locale.current].title }}</strong>
-            <p v-if="manual">{{ game.i18n[locale.current].shortDesc }}</p>
+            <p>{{ game.i18n[locale.current].shortDesc }}</p>
+            <small v-if="!manual" class="challenge">
+              <svg width="48" height="12" viewBox="0 0 48 12" aria-hidden="true">
+                <rect v-for="n in 5" :key="n" :x="(n-1)*10" :y="11-n*2" width="7" :height="n*2" rx="1"
+                  :fill="n <= game.difficulty ? 'currentColor' : 'none'" stroke="currentColor" />
+              </svg>
+              {{ level(game.difficulty) }}
+            </small>
             <small v-if="manual"
               >{{ level(game.difficulty) }} ·
               {{ game.i18n[locale.current].controlsHint }}</small
@@ -277,6 +344,7 @@ const level = (n: number) =>
     </section>
     <button
       v-if="matches.length > visible.length"
+      ref="more"
       class="more-games"
       type="button"
       @click="toggleAll"

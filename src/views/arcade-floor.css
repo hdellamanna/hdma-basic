@@ -306,3 +306,44 @@
     }
   }
 }
+
+/* A compact marquee leaves the search and both edition choices within reach. */
+.floor .reading-room { padding-top: clamp(1rem, 2.2vw, 2rem); }
+@media (max-width: 47.99rem) {
+  .exposition-type { margin-top: -.7rem; padding-bottom: 1.2rem; }
+  .exposition h1 {
+    display: flex;
+    align-items: baseline;
+    gap: .17em;
+    font-size: clamp(2.4rem, 11.6vw, 4rem);
+    margin-bottom: .7rem;
+    letter-spacing: -.035em;
+    line-height: 1.06;
+  }
+  .exposition h1 svg { display: none; }
+  .exposition p { font-size: .96rem; line-height: 1.38; text-wrap: balance; }
+  .floor-actions { margin-top: .85rem; }
+}
+@media (min-width: 48rem) {
+  .exposition-print { container-type: size; }
+  /* Anchor to the rocket in the 12:5 artwork, including the crop from object-fit. */
+  .rocket { left: max(60%, calc(20.5% + 94.8cqh)); }
+  .exposition h1 span { margin-top: .09em; }
+}
+@media (min-width: 48rem) and (max-width: 65rem) {
+  .rocket { left: max(60%, calc(32.5% + 66cqh)); }
+}
+@container shell (max-width: 47.99em) {
+  .exposition .exposition-inner { display: flex; flex-direction: column; align-items: center; }
+  .exposition .exposition-print { position: relative; width: 100%; max-width: 35rem; aspect-ratio: 920/538; }
+  .exposition .exposition-print img { object-fit: contain; mask-image: linear-gradient(black 94%,transparent); }
+  .exposition-print .rocket { left: 44%; width: 26%; }
+  .exposition-type { width: 100%; margin-left: 0; min-height: 0; }
+  .exposition h1 { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+}
+@container shell (max-width: 19.9em) {
+  .exposition h1 { font-size: min(2.3rem, 14vw); }
+  .floor-actions, .floor-actions a, .floor-actions button { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .floor-actions a { padding-inline: .4rem; }
+  .rocket span { font-size: .65rem; }
+}

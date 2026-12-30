@@ -75,16 +75,20 @@ const rule = computed(() => mission.rule[locale.isPt ? 0 : 1])
       @keyup.stop
       :aria-label="tr('Navegação do jogo', 'Game navigation')"
     >
-      <RouterLink to="/remasters"
-        >← {{ tr('Salão Remastered', 'Remastered Hall') }}</RouterLink
-      >
+      <RouterLink to="/remasters" :aria-label="tr('Salão Remastered', 'Remastered Hall')">
+        <ArcadeIcon name="back" />
+        <span class="long-label">{{ tr('Salão Remastered', 'Remastered Hall') }}</span>
+        <span class="short-label">Remastered</span>
+      </RouterLink>
       <RouterLink
         :to="{
           name: 'play',
           params: { manualId: game.manualId, gameId: game.id },
         }"
       >
-        {{ tr('Edição clássica', 'Classic edition') }} ↗
+        <span class="long-label">{{ tr('Edição clássica', 'Classic edition') }}</span>
+        <span class="short-label">{{ tr('Clássica', 'Classic') }}</span>
+        <ArcadeIcon name="arrow" />
       </RouterLink>
       <button
         class="cabinet-focus"
@@ -134,6 +138,15 @@ const rule = computed(() => mission.rule[locale.isPt ? 0 : 1])
 </template>
 
 <style scoped>
+.cabinet-path a { gap: .35rem; }
+.short-label { display: none; }
+@media (max-width: 25rem) {
+  .cabinet-path .long-label { display: none; }
+  .cabinet-path .short-label { display: inline; }
+  .cabinet-path a svg { width: 1rem; }
+  .remaster-cabinet.edition { padding-top: 0; }
+  .cabinet-path { justify-content: space-between; }
+}
 .cabinet-focus {
   display: inline-flex;
   align-items: center;

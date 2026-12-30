@@ -21,7 +21,7 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
     </RouterLink>
     <div class="arcade-nav-links">
       <RouterLink
-        to="/#classicos"
+        :to="{ path: '/', hash: '#classicos', query: route.name === 'floor' ? route.query : {} }"
         :aria-current="route.hash === '#classicos' ? 'location' : undefined"
         :class="{
           active:

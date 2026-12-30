@@ -7,7 +7,8 @@ const locale = useLocaleStore()
 <template>
   <div class="reading-room">
     <h1>{{ locale.isPt ? 'Salão Remastered' : 'Remastered Hall' }}</h1>
-    <MarqueePosters />
-    <GameLibrary remasters />
+    <GameLibrary remasters>
+      <MarqueePosters />
+    </GameLibrary>
   </div>
 </template>
