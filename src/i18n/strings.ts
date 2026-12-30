@@ -35,10 +35,6 @@ export const UI_STRINGS: Record<string, Record<Locale, string>> = {
     'pt-BR': 'Voltar ao salão',
     en: 'Back to the floor',
   },
-  downloadManuals: {
-    'pt-BR': 'Baixar manuais (PDF)',
-    en: 'Download manuals (PDF)',
-  },
   playGame: {
     'pt-BR': 'JOGAR',
     en: 'PLAY',
@@ -160,12 +156,8 @@ export const UI_STRINGS: Record<string, Record<Locale, string>> = {
     en: 'Language',
   },
   copyright: {
-    'pt-BR': 'Os manuais Usborne são propriedade de Usborne Publishing. Códigos reconstruídos a partir dos listings originais BASIC.',
-    en: 'Usborne manuals are property of Usborne Publishing. Code reconstructed from the original BASIC listings.',
-  },
-  downloadAll: {
-    'pt-BR': 'Baixar tudo (.zip)',
-    en: 'Download all (.zip)',
+    'pt-BR': 'Adaptações não comerciais de programas em BASIC. Os livros pertencem aos respectivos titulares.',
+    en: 'Non-commercial adaptations of BASIC programs. Book rights remain with their respective owners.',
   },
   totalGames: {
     'pt-BR': 'TOTAL DE JOGOS',

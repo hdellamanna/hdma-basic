@@ -449,7 +449,8 @@
 }
 .manual-intro h1,
 .book-shelf h2 {
-  text-transform: capitalize;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .manual-intro h1 {
   font-size: clamp(2.15rem, 4.4vw, 4.4rem);
@@ -464,6 +465,7 @@
   line-height: 1.6;
   text-wrap: pretty;
 }
+.manual-intro .edition-note,
 .manual-intro .book-author {
   font-size: 1rem;
   color: var(--parchment-muted);
@@ -482,6 +484,8 @@
   margin: 0.3rem 0 0.65rem;
 }
 .book-shelf article > div {
+  flex-wrap: wrap;
+  row-gap: 0;
   margin-top: auto;
   border-top: 1px solid var(--filigree);
   color: var(--brass);
@@ -918,8 +922,8 @@
   .room-heading h2, .room-heading a, .shelf-tools > *, .book-label, .book-label span,
   .play-links a, .source-cite, .source-cite > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   .arcade-footer a { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
-  .manual-source a { grid-template-columns: minmax(0, 1fr); }
-  .source-leaf { width: 3.4rem; }
+  .manual-source { grid-template-columns: minmax(0, 1fr); }
+  .source-leaf { display: none; }
   .source-story { min-width: 0; overflow-wrap: anywhere; }
 }
 @container shell (max-width: 19.9em) {

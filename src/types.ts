@@ -59,11 +59,15 @@ export type ManualId =
   | 'spy-pt'
   | 'apple-logo'
 
+export type BookSource = { title: string; url: string } & (
+  | { kind: 'edition'; viewerOffset: number }
+  | { kind: 'original' | 'catalog'; originalTitle: string }
+)
+
 export interface Manual {
   id: ManualId
-  /** File path under /public/pdfs */
-  pdfPath: string
-  /** Original cover svg path (we render covers from scratch in SVG) */
+  source?: BookSource
+  /** Year of the original work, independent of the translation. */
   year: number
   /** Display color for the cabinet (matches the manual's mood) */
   accent: 'green' | 'amber' | 'magenta' | 'cyan' | 'red' | 'blue' | 'yellow'

@@ -316,8 +316,6 @@ body {
   max-width: 55rem;
   border-block: 1px solid var(--filigree);
   font-family: var(--arcade-text);
-}
-.manual-source a {
   display: grid;
   grid-template-columns: clamp(4.6rem, 13vw, 7.8rem) minmax(0, 1fr);
   align-items: center;
@@ -325,12 +323,22 @@ body {
   padding: 1.2rem 0;
 }
 .source-leaf {
-  display: block;
-  aspect-ratio: 3/4;
-  background-color: #e9dfc5;
-  background-repeat: no-repeat;
-  box-shadow: 0 3px 9px #07110f80;
-  transform: rotate(-2deg);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  aspect-ratio: 4/5;
+  color: var(--brass);
+  background: linear-gradient(120deg, var(--petrol-light), var(--petrol));
+  border: 1px solid var(--brass);
+  outline: 1px solid var(--filigree);
+  outline-offset: -6px;
+  border-radius: 50% 50% 0.3rem 0.3rem;
+  font: 600 clamp(1.65rem, 4vw, 3.2rem)/1 var(--arcade-display);
+}
+.source-leaf svg {
+  width: 1.2rem;
+  height: 1.2rem;
 }
 .source-story {
   display: grid;
@@ -347,7 +355,25 @@ body {
   font-size: 0.85rem;
   color: var(--brass);
 }
-.manual-source a:hover .source-cite {
+.source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.book-link,
+.source-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--brass);
+  overflow-wrap: anywhere;
+}
+.source-links a + a {
+  color: var(--parchment-muted);
+}
+.book-link:hover,
+.source-links a:hover {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }

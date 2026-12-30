@@ -76,6 +76,7 @@ const entries = GAMES.filter((g) => !props.manual || g.manualId === props.manual
         game.year,
         game.i18n.en.title,
         game.i18n['pt-BR'].title,
+        book.source?.title ?? '',
         book.i18n.en.title,
         book.i18n['pt-BR'].title,
         aliases[game.id],
@@ -270,7 +271,7 @@ const level = (n: number) =>
       <RouterLink v-if="!manual" class="book-label" :to="'/manual/' + book.id">
         <img
           :src="'/images/floor/books/' + book.id + '.webp'"
-          v-if="book.pdfPath"
+          v-if="book.source"
           width="60"
           height="60"
           loading="lazy"

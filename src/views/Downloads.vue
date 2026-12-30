@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { MANUALS } from '../data/manuals'
+import BookLink from '../components/BookLink.vue'
+import { MANUALS, USBORNE_URL } from '../data/manuals'
 import { GAMES } from '../data/games'
 import { useLocaleStore } from '../stores/locale'
 import ArcadeIcon from '../components/ArcadeIcon.vue'
 const locale = useLocaleStore()
 const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
-const shelf = MANUALS.filter((m) => m.pdfPath).map((m) => ({
-  ...m,
+const shelf = MANUALS.flatMap((m) => m.source ? [{
+  id: m.id,
+  year: m.year,
+  source: m.source,
   count: GAMES.filter((g) => g.manualId === m.id).length,
-}))
+}] : [])
 </script>
 <template>
   <div class="reading-room">
@@ -16,11 +19,14 @@ const shelf = MANUALS.filter((m) => m.pdfPath).map((m) => ({
     <p class="lead">
       {{
         tr(
-          'Escolha um volume para jogar ou baixe a digitalização completa em PDF.',
-          'Pick a volume to play its games or download the full scan as a PDF.',
+          'Escolha um livro para jogar. Sete originais estão disponíveis em inglês. Para MSX, consulte a ficha do museu.',
+          'Choose a book to play its games. Read seven originals in English or explore the museum record for MSX.',
         )
       }}
     </p>
+    <a class="library-back" :href="USBORNE_URL" rel="noreferrer">
+      {{ tr('Livros de programação da Usborne', 'Usborne computer books') }} ↗
+    </a>
     <div class="book-shelf">
       <article v-for="book in shelf" :key="book.id">
         <RouterLink :to="'/manual/' + book.id">
@@ -35,24 +41,17 @@ const shelf = MANUALS.filter((m) => m.pdfPath).map((m) => ({
             >{{ book.year }} · {{ book.count }}
             {{ book.count === 1 ? tr('jogo', 'game') : tr('jogos', 'games') }}</span
           >
-          <h2>{{ book.i18n[locale.current].title }}</h2>
+          <h2 :lang="book.source.kind === 'edition' ? 'en' : 'pt-BR'">{{ book.source.title }}</h2>
         </RouterLink>
         <div>
           <RouterLink
             :to="'/manual/' + book.id"
             :aria-label="
-              tr('Ver jogos', 'See games') + ' · ' + book.i18n[locale.current].title
+              tr('Ver jogos', 'See games') + ' · ' + book.source.title
             "
             >{{ tr('Ver jogos', 'See games') }} <ArcadeIcon name="arrow"
           /></RouterLink>
-          <a
-            :href="book.pdfPath"
-            :aria-label="
-              tr('Baixar PDF', 'Download PDF') + ' · ' + book.i18n[locale.current].title
-            "
-            download
-            ><ArcadeIcon name="download" />PDF</a
-          >
+          <BookLink :source="book.source" />
         </div>
       </article>
     </div>

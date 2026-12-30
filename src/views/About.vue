@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { USBORNE_URL } from '../data/manuals'
 import ArcadeIcon from '../components/ArcadeIcon.vue'
 import { useLocaleStore } from '../stores/locale'
 const locale = useLocaleStore()
@@ -26,14 +27,14 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
           }}
         </p>
         <RouterLink to="/downloads" class="library-back"
-          >{{ tr('Folhear os manuais', 'Browse the manuals') }} <ArcadeIcon name="arrow"
+          >{{ tr('Consultar os manuais', 'Browse the manuals') }} <ArcadeIcon name="arrow"
         /></RouterLink>
         <h2>{{ tr('A mesma ideia, duas partidas', 'One idea, two games') }}</h2>
         <p>
           {{
             tr(
-              'Recriamos os clássicos em TypeScript para o navegador. Cada jogo traz um atalho para a página do livro que o inspirou. Os remasters dão outro rumo à mesma ideia. Em Space Mines você pode até governar a colônia e decidir quando vender seu minério.',
-              'The classics were rebuilt in TypeScript for the browser. Each links to the page of the book that inspired it. The remasters take the original idea in a new direction. In Space Mines you can even govern the colony and decide when to sell its ore.',
+              'Recriamos os clássicos em TypeScript para o navegador. Cada adaptação indica o livro e a página de referência. Os remasters dão outro rumo à mesma ideia. Em Space Mines você pode até governar a colônia e decidir quando vender seu minério.',
+              'The classics were rebuilt in TypeScript for the browser. Each adaptation cites its source book and page. The remasters take the original idea in a new direction. In Space Mines you can even govern the colony and decide when to sell its ore.',
             )
           }}
         </p>
@@ -44,11 +45,14 @@ const tr = (pt: string, en: string) => (locale.isPt ? pt : en)
         <p>
           {{
             tr(
-              'Um projeto de Henrique Della Manna, iniciado com Mavis, do MiniMax Code. Os manuais originais são da Usborne Publishing e da Editora Lutécia.',
-              'A project by Henrique Della Manna, started with Mavis from MiniMax Code. Original manuals by Usborne Publishing and Editora Lutécia.',
+              'Um projeto de Henrique Della Manna, iniciado com Mavis, do MiniMax Code. Os livros são da Usborne Publishing e da Collins, com edições brasileiras da Lutécia.',
+              'A project by Henrique Della Manna, started with Mavis from MiniMax Code. Books by Usborne Publishing and Collins, with Brazilian editions by Lutécia.',
             )
           }}
         </p>
+        <a class="library-back" :href="USBORNE_URL" rel="noreferrer">
+          {{ tr('Livros de programação da Usborne', 'Usborne computer books') }} ↗
+        </a>
         <a class="library-back" href="https://github.com/hdellamanna/hdma-basic"
           >{{ tr('Código no GitHub', 'Source on GitHub') }} <ArcadeIcon name="arrow"
         /></a>

@@ -1,9 +1,28 @@
-import type { Manual } from '../types'
+import type { BookSource, Manual } from '../types'
 
+export const USBORNE_URL = 'https://usborne.com/us/books/computer-and-coding-books'
+
+// Page numbers in originals.ts refer to the reference copies. Only map a page
+// to the public viewer when it contains the same edition and listing.
+export function viewerPage(source: BookSource, page: number) {
+  return source.kind === 'edition' ? page + source.viewerOffset : undefined
+}
+
+export function bookUrl(source: BookSource, page?: number) {
+  const target = page === undefined ? undefined : viewerPage(source, page)
+  return target ? source.url + '#page=' + target : source.url
+}
+
+// Public Usborne viewer links catalogued by The Online Books Page (see README).
 export const MANUALS: Manual[] = [
   {
     id: 'adventure-1983',
-    pdfPath: '/pdfs/Write_Your_Own_Adventure_Programs_1983_Usborne.pdf',
+    source: {
+      kind: 'edition',
+      title: 'Write Your Own Adventure Programs',
+      viewerOffset: -1,
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTYkFJbUswOHFQclE/view?usp=sharing&resourcekey=0-ffScR4l9gOJrDiFw5Kb5fg',
+    },
     year: 1983,
     accent: 'amber',
     publisher: 'Usborne Publishing',
@@ -25,7 +44,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'space-1982',
-    pdfPath: '/pdfs/Computer_Space_Games_text.pdf',
+    source: {
+      kind: 'edition',
+      title: 'Computer Space Games',
+      viewerOffset: -1,
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTNlMwTi1PTlVxc2M/view?usp=sharing&resourcekey=0-kaU6eyAmIVhT3_H8RkHfHA',
+    },
     year: 1982,
     accent: 'green',
     publisher: 'Usborne Publishing',
@@ -47,11 +71,16 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'fantasy-1983',
-    pdfPath: '/pdfs/fantasy-games.pdf',
+    source: {
+      kind: 'edition',
+      title: 'Write Your Own Fantasy Games',
+      viewerOffset: -1,
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTel93SThEYkJkZHc/view?usp=sharing&resourcekey=0-tcNIi_KcG38dlq7ttLdtaQ',
+    },
     year: 1983,
     accent: 'magenta',
     publisher: 'Usborne Publishing',
-    authors: ['Angela Wilkes', 'Jenny Tyler'],
+    authors: ['Les Howarth', 'Cheryl Evans'],
     i18n: {
       'pt-BR': {
         title: 'DUNGEON OF DOOM',
@@ -69,7 +98,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'battle-1982',
-    pdfPath: '/pdfs/computer_battle_games.pdf',
+    source: {
+      kind: 'edition',
+      title: 'Computer Battle Games',
+      viewerOffset: -1,
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTVUExUjFhTURCSU0/view?usp=sharing&resourcekey=0-v2liG0G60g8b7DXjJtDBXg',
+    },
     year: 1982,
     accent: 'red',
     publisher: 'Usborne Publishing',
@@ -91,7 +125,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'weird-1984',
-    pdfPath: '/pdfs/Weird_Computer_Games_1984_Usborne_Publishing_text.pdf',
+    source: {
+      kind: 'edition',
+      title: 'Weird Computer Games',
+      viewerOffset: 0,
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTb2VxczM3WGNBLUE/view?usp=sharing&resourcekey=0-j1yS0V3ZGPVB-DbKtMQw8Q',
+    },
     year: 1984,
     accent: 'cyan',
     publisher: 'Usborne Publishing',
@@ -113,7 +152,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'horror-pt',
-    pdfPath: '/pdfs/Programas de jogos de horror_text.pdf',
+    source: {
+      kind: 'original',
+      title: 'Programas de Jogos de Horror',
+      originalTitle: 'Creepy Computer Games',
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTRUl3SFRONGN0MFk/view?usp=sharing&resourcekey=0-kcOvkkPmrMYcDp7xGzxcdg',
+    },
     year: 1983,
     accent: 'magenta',
     publisher: 'Editora Lutécia (Brasil)',
@@ -121,13 +165,13 @@ export const MANUALS: Manual[] = [
     i18n: {
       'pt-BR': {
         title: 'PROGRAMAS DE JOGOS DE HORROR',
-        subtitle: 'Creepy Computer Games · 1983 (BR)',
+        subtitle: 'Creepy Computer Games · 1983',
         blurb:
           'Oito jogos da edição brasileira de horror. Repita os números de Pesadelo, aspire fantasmas, fuja dos esqueletos no cemitério e descubra quem respondeu à sessão espírita.',
       },
       en: {
         title: 'CREEPY COMPUTER GAMES',
-        subtitle: 'Horror game programs · 1983 (BR ed.)',
+        subtitle: 'Horror game programs · 1983',
         blurb:
           'Eight games from the Brazilian horror collection. Echo numbers in Nightmare, catch ghosts with a vacuum, escape skeletons in the cemetery and identify the spirit at a séance.',
       },
@@ -135,7 +179,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'msx-pt',
-    pdfPath: '/pdfs/Livro_de_Jogos_em_MSX_text.pdf',
+    source: {
+      kind: 'catalog',
+      title: 'Livro de Jogos em MSX',
+      originalTitle: 'The MSX Games Book',
+      url: 'https://www.computinghistory.org.uk/det/15259/The-MSX-Games-Book/',
+    },
     year: 1985,
     accent: 'blue',
     publisher: 'Editora Lutécia (Brasil)',
@@ -143,13 +192,13 @@ export const MANUALS: Manual[] = [
     i18n: {
       'pt-BR': {
         title: 'LIVRO DE JOGOS EM MSX',
-        subtitle: 'The MSX Games Book · 1985 (BR)',
+        subtitle: 'The MSX Games Book · 1985',
         blurb:
           'A edição brasileira do MSX Games Book reúne aventuras, jogos de lógica e tabuleiros. Investigue o Marie Celeste, descubra o culpado em Eu Acuso ou dispute uma partida de damas, xadrez ou Gustavus.',
       },
       en: {
         title: 'THE MSX GAMES BOOK',
-        subtitle: '1985 (Brazilian edition)',
+        subtitle: 'The MSX Games Book · 1985',
         blurb:
           'The Brazilian edition of the MSX Games Book brings together adventures, logic puzzles and board games. Investigate the Marie Celeste, find the culprit in I Accuse or play checkers, chess or Gustavus.',
       },
@@ -157,7 +206,12 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'spy-pt',
-    pdfPath: '/pdfs/Programas_de_Jogos_de_Espionagem_text.pdf',
+    source: {
+      kind: 'original',
+      title: 'Programas de Jogos de Espionagem',
+      originalTitle: 'Computer Spy Games',
+      url: 'https://drive.google.com/file/d/0Bxv0SsvibDMTdGY0VEQzSGZnelU/view?usp=sharing&resourcekey=0-twRy7ZBMfpwWVPpIrYm3rA',
+    },
     year: 1984,
     accent: 'cyan',
     publisher: 'Editora Lutécia (Brasil)',
@@ -165,13 +219,13 @@ export const MANUALS: Manual[] = [
     i18n: {
       'pt-BR': {
         title: 'PROGRAMAS DE JOGOS DE ESPIONAGEM',
-        subtitle: 'Computer Spy Games · 1984 (BR)',
+        subtitle: 'Computer Spy Games · 1984',
         blurb:
           'Sete desafios de espionagem da edição brasileira. Memorize números e movimentos, atravesse um terreno vigiado, troque mensagens e reconheça letras em código Morse.',
       },
       en: {
         title: 'COMPUTER SPY GAMES',
-        subtitle: '1984 (Brazilian edition)',
+        subtitle: 'Computer Spy Games · 1984',
         blurb:
           'Seven spy challenges from the Brazilian edition. Memorize numbers and movements, cross guarded ground, exchange messages and recognize Morse code letters.',
       },
@@ -179,7 +233,6 @@ export const MANUALS: Manual[] = [
   },
   {
     id: 'apple-logo',
-    pdfPath: '',
     year: 1985,
     accent: 'amber',
     publisher: 'Apple Computer · Logo Computer Systems Inc.',

@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { GAMES } from '../src/data/games.ts'
-import { MANUALS } from '../src/data/manuals.ts'
+import { MANUALS, bookUrl, viewerPage, USBORNE_URL } from '../src/data/manuals.ts'
 import { originals } from '../src/data/originals.ts'
 import { classicGames } from '../src/games/loaders.ts'
 import { missions } from '../src/remasters/catalog.ts'
@@ -24,34 +24,55 @@ test('each title has two playable entries and complete bilingual instructions', 
     }
   }
 })
-test('each manual and facsimile exists and is linked to the corresponding classics', () => {
-  const books = MANUALS.filter((m) => m.pdfPath)
+test('public assets exclude books and page scans, including renamed PDFs', () => {
+  const root = new URL('../public/', import.meta.url)
+  for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    assert.doesNotMatch(file.name, /^(pdfs|manual-pages)$|\.pdf$/i)
+    if (file.isFile()) {
+      const bytes = readFileSync(file.parentPath + '/' + file.name)
+      assert.equal(bytes.subarray(0, 1024).includes('%PDF-'), false, file.name)
+    }
+  }
+})
+
+test('58 historical entries cite eight books and only matching editions link to pages', () => {
+  const books = MANUALS.filter((m) => m.source)
   assert.equal(books.length, 8)
+  assert.equal(new Set(books.map((m) => m.source.url)).size, 8)
+  assert.equal(new URL(USBORNE_URL).hostname, 'usborne.com')
   const ids = GAMES.filter((g) => g.manualId !== 'apple-logo').map((g) => g.id)
+  assert.equal(ids.length, 58)
   assert.deepEqual(Object.keys(originals).sort(), ids.sort())
   for (const book of books) {
-    assert.ok(statSync(new URL('../public' + book.pdfPath, import.meta.url)).size > 1000)
-    assert.ok(
-      existsSync(
-        new URL('../public/images/manual-pages/' + book.id + '.webp', import.meta.url),
-      ),
-    )
+    const { source } = book
+    const url = new URL(bookUrl(source))
+    assert.equal(url.protocol, 'https:')
+    assert.equal(url.hostname, source.kind === 'catalog' ? 'www.computinghistory.org.uk' : 'drive.google.com')
+    assert.ok(source.title.trim() && book.authors.length && !url.hash)
     assert.ok(GAMES.some((game) => game.manualId === book.id))
   }
-  for (const id of ids) {
-    const game = GAMES.find((game) => game.id === id)
-    assert.ok(
-      books.some((book) => book.id === game.manualId),
-      id,
-    )
-    const source = originals[id]
-    assert.ok(
-      Number.isInteger(source.page) &&
-        source.page > 0 &&
-        source.pt.trim() &&
-        source.en.trim(),
-      id,
-    )
+  const pages = {
+    'adventure-1983': [34],
+    'space-1982': [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 31],
+    'battle-1982': [5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 31],
+    'fantasy-1983': [11],
+    'weird-1984': [4, 5, 7, 9, 11, 13],
+  }
+  for (const { id, source } of books) {
+    const entries = GAMES.filter((game) => game.manualId === id)
+    if (pages[id]) {
+      assert.equal(source.kind, 'edition')
+      assert.deepEqual(entries.map((game) => viewerPage(source, originals[game.id].page)), pages[id])
+    } else {
+      assert.equal(source.kind, id === 'msx-pt' ? 'catalog' : 'original')
+      assert.ok(source.originalTitle.trim())
+    }
+    for (const game of entries) {
+      const { page, pt, en } = originals[game.id]
+      assert.ok(Number.isInteger(page) && page > 0 && pt.trim() && en.trim())
+      const hash = new URL(bookUrl(source, page)).hash
+      assert.equal(hash, pages[id] ? '#page=' + viewerPage(source, page) : '', game.id)
+    }
   }
 })
 test('a broken or inaccessible store never blocks a rematch', () => {
